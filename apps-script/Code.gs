@@ -4,31 +4,80 @@
  * paste this file, Deploy > New deployment > Web app,
  * Execute as: Me, Who has access: Anyone. Put the /exec URL in js/config.js.
  *
- * Passport data goes to a separate "Letters" tab. Keep this Sheet shared with
- * the organizers only, and delete the Letters tab after the conference.
+ * - LT team members are "Confirmed". Other registrants are "Pending review";
+ *   change Status to Confirmed or Declined in the sheet, then run "Send decision emails".
+ * - Passport data goes to a separate "Letters" tab. Keep this Sheet shared with
+ *   the organizers only, and delete the Letters tab after the conference.
+ * - Letters are held (Status = Pending review) until a guest is approved.
  */
-const MAIN_FIELDS = ["submittedAt","givenName","familyName","nameTag","email","org","country","role","team","teamOther",
-  "arrive","depart","visa","lodging","roommate","dietary","access","shirt","ecName","ecPhone","notes"];
-const LETTER_FIELDS = ["submittedAt","email","givenName","familyName","passportName","dob","passportNumber","citizenship",
-  "passportExpiry","consulate","mailedOriginal","mailAddress","letterSent","letterSentOn","notes"];
+const ORGANIZER_EMAIL = "";   // TODO: where to notify the organizers of new guest requests
+const MAIN_FIELDS = ["submittedAt","status","category","givenName","familyName","nameTag","email","org","country","role","team","teamOther",
+  "invitedBy","whyAttend","arrive","depart","visa","lodging","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent"];
+const LETTER_FIELDS = ["submittedAt","status","email","givenName","familyName","passportName","dob","passportNumber","citizenship",
+  "passportExpiry","consulate","mailedOriginal","mailAddress","letterSent","letterSentOn"];
 
 function doPost(e) {
-  const d = JSON.parse(e.postData.contents);
-  const ss = SpreadsheetApp.getActive();
-  append_(ss, "Registrations", MAIN_FIELDS, d);
-  if (d.visa === "yes" || d.visa === "unsure") append_(ss, "Letters", LETTER_FIELDS, d);
-  MailApp.sendEmail({
-    to: d.email,
-    subject: "LangTech Con '27: registration received",
-    body: "Hello " + d.givenName + ",\n\nThank you for registering for LangTech Con '27 (September 12-18, 2027, Prince Conference Center, Grand Rapids, Michigan).\n" +
-      (d.visa === "yes" || d.visa === "unsure" ? "\nWe will email your letter of invitation within five business days. Please apply for your visa as soon as you receive it.\n" : "") +
-      "\nIf anything above is wrong, reply to this email.\n\nThe LangTech Con team"
-  });
-  return ContentService.createTextOutput("ok");
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const d = JSON.parse(e.postData.contents);
+    const err = validate_(d); if (err) return out_("error: " + err);
+    d.email = d.email.trim().toLowerCase();
+    d.status = d.category === "lt" ? "Confirmed" : "Pending review";
+    const ss = SpreadsheetApp.getActive();
+    const dupe = findRow_(ss, "Registrations", MAIN_FIELDS, "email", d.email);
+    if (dupe) { MailApp.sendEmail(d.email, "LangTech Con '27: you're already registered", "We already have a registration for this email address. Reply to this email if you need to change something."); return out_("ok"); }
+    append_(ss, "Registrations", MAIN_FIELDS, d);
+    if (d.visa === "yes" || d.visa === "unsure") append_(ss, "Letters", LETTER_FIELDS, d);
+    if (d.category === "lt") sendConfirmed_(d);
+    else {
+      MailApp.sendEmail(d.email, "LangTech Con '27: request received", "Hello " + d.givenName + ",\n\nThank you for your interest in LangTech Con '27. The organizers will review your request and email you. Space is limited.\n\nThe LangTech Con team");
+      if (ORGANIZER_EMAIL) MailApp.sendEmail(ORGANIZER_EMAIL, "LangTech Con '27: new guest request from " + d.givenName + " " + d.familyName, d.org + " / " + d.country + "\nInvited by: " + d.invitedBy + "\nWhy: " + d.whyAttend + "\n\nReview it in the Registrations sheet.");
+    }
+    return out_("ok");
+  } finally { lock.release(); }
 }
 
+function validate_(d) {
+  const need = ["givenName","familyName","email","org","country","role","category","visa","lodging","consent"];
+  for (const k of need) if (!d[k]) return "missing " + k;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return "bad email";
+  if (d.category !== "lt" && d.category !== "guest") return "bad category";
+  if (d.category === "guest" && !(d.invitedBy && d.whyAttend)) return "missing guest details";
+  if (d.visa === "yes" || d.visa === "unsure") for (const k of ["passportName","dob","passportNumber","citizenship","passportExpiry"]) if (!d[k]) return "missing " + k;
+  for (const k in d) if (typeof d[k] === "string" && d[k].length > 2000) return "too long";
+  return "";
+}
+
+function sendConfirmed_(d) {
+  MailApp.sendEmail(d.email, "LangTech Con '27: you're registered",
+    "Hello " + d.givenName + ",\n\nYou're registered for LangTech Con '27 (September 12-18, 2027, Prince Conference Center, Grand Rapids, Michigan).\n" +
+    (d.visa === "yes" || d.visa === "unsure" ? "\nWe will email your letter of invitation within five business days. Please apply for your visa as soon as you receive it.\n" : "") +
+    "\nIf anything is wrong, reply to this email.\n\nThe LangTech Con team");
+}
+
+/** Menu action: after you set guests' Status to Confirmed or Declined, email them. */
+function sendDecisionEmails() {
+  const sh = SpreadsheetApp.getActive().getSheetByName("Registrations"), v = sh.getDataRange().getValues(), h = v[0];
+  const c = n => h.indexOf(n);
+  for (let i = 1; i < v.length; i++) {
+    const st = v[i][c("status")], sent = v[i][c("decisionEmailSent")], cat = v[i][c("category")];
+    if (cat !== "guest" || sent || (st !== "Confirmed" && st !== "Declined")) continue;
+    const d = { email: v[i][c("email")], givenName: v[i][c("givenName")], visa: v[i][c("visa")] };
+    if (st === "Confirmed") sendConfirmed_(d);
+    else MailApp.sendEmail(d.email, "LangTech Con '27: your request", "Hello " + d.givenName + ",\n\nThank you for your interest. Unfortunately we are not able to offer you a place this time.\n\nThe LangTech Con team");
+    sh.getRange(i + 1, c("decisionEmailSent") + 1).setValue(new Date());
+  }
+}
+function onOpen() { SpreadsheetApp.getUi().createMenu("LangTech Con").addItem("Send decision emails", "sendDecisionEmails").addToUi(); }
+
+function out_(t) { return ContentService.createTextOutput(t); }
+function findRow_(ss, name, fields, key, val) {
+  const sh = ss.getSheetByName(name); if (!sh || sh.getLastRow() < 2) return null;
+  const col = fields.indexOf(key) + 1, vals = sh.getRange(2, col, sh.getLastRow() - 1, 1).getValues();
+  return vals.some(r => String(r[0]).toLowerCase() === val);
+}
 function append_(ss, name, fields, d) {
-  let sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  const sh = ss.getSheetByName(name) || ss.insertSheet(name);
   if (sh.getLastRow() === 0) sh.appendRow(fields);
   sh.appendRow(fields.map(f => d[f] === undefined ? "" : d[f]));
 }

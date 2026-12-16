@@ -10,17 +10,28 @@
 <p>One form per person. It takes about five minutes. Fields marked * are required.</p>
 <div id="preview" class="notice hidden"><strong>Preview mode.</strong> The registration service isn't connected yet, so nothing will be sent. You can still try the form.</div>
 <form id="reg" novalidate>
+<fieldset><legend>How are you joining us?</legend>
+<label class="opt"><input type="radio" name="category" value="lt" required> I work in language technology (I'm on one of the LT teams or partner teams)</label>
+<label class="opt"><input type="radio" name="category" value="guest"> I've been invited by the organizers or I'm interested in attending</label>
+<p class="hint">Language technology team members are confirmed right away. Other registrations are reviewed by the organizers, and we will email you. Space is limited.</p>
+<div id="guestBox" class="hidden">
+<label for="invitedBy">Who invited you, or who do you know on the team? *</label><input id="invitedBy" name="invitedBy">
+<label for="whyAttend">Why would you like to attend? *</label><textarea id="whyAttend" name="whyAttend" rows="3"></textarea>
+</div>
+</fieldset>
+<input type="text" name="website" id="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+
 <fieldset><legend>About you</legend>
 <div class="two"><div><label for="givenName">Given name *</label><input id="givenName" name="givenName" required autocomplete="given-name"></div>
 <div><label for="familyName">Family name *</label><input id="familyName" name="familyName" required autocomplete="family-name"></div></div>
 <label for="nameTag">Name on your name tag <small>(if different)</small></label><input id="nameTag" name="nameTag">
 <div class="two"><div><label for="email">Email *</label><input id="email" name="email" type="email" required autocomplete="email"></div>
-<div><label for="org">Organization / partner *</label><input id="org" name="org" required></div></div>
+<div><label for="org">Organization / partner *</label><input id="org" name="org" required placeholder="e.g. SIL Global, Wycliffe, your church or company"></div></div>
 <div class="two"><div><label for="country">Country you will travel from *</label><input id="country" name="country" required autocomplete="country-name"></div>
 <div><label for="role">Role at the conference *</label><select id="role" name="role" required><option value="">Choose…</option><option>Attendee</option><option>Speaker / presenter</option><option>Team lead</option><option>Staff / organizer</option></select></div></div>
-<label>Team(s) <small>(choose all that apply)</small></label>
+<div id="teamBox"><label>Your team(s) * <small>(choose all that apply)</small></label>
 <div id="teams"></div>
-<label for="teamOther">Other team or group</label><input id="teamOther" name="teamOther">
+<label for="teamOther">Other team or group</label><input id="teamOther" name="teamOther"></div>
 </fieldset>
 
 <fieldset><legend>Travel</legend>
@@ -39,7 +50,7 @@
 <div><label for="dob">Date of birth *</label><input id="dob" name="dob" type="date"></div></div>
 <div class="two"><div><label for="passportNumber">Passport number *</label><input id="passportNumber" name="passportNumber" autocomplete="off"></div>
 <div><label for="citizenship">Citizenship *</label><input id="citizenship" name="citizenship"></div></div>
-<div class="two"><div><label for="passportExpiry">Passport expiry date *</label><input id="passportExpiry" name="passportExpiry" type="date"></div>
+<div class="two"><div><label for="passportExpiry">Passport expiry date *</label><input id="passportExpiry" name="passportExpiry" type="date"><div id="expWarn" class="hint hidden" style="color:#b3261e">Your passport should be valid well beyond the conference. Many countries require six months. Please renew before applying for a visa.</div></div>
 <div><label for="consulate">Where will you apply? <small>(city, country)</small></label><input id="consulate" name="consulate"></div></div>
 <label class="opt"><input type="checkbox" name="mailedOriginal" id="mailedOriginal"> My consulate requires a signed original. Please mail one.</label>
 <div id="mailBox" class="hidden"><label for="mailAddress">Mailing address *</label><textarea id="mailAddress" name="mailAddress" rows="3"></textarea></div>

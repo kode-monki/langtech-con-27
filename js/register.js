@@ -5,17 +5,27 @@ if (!LTC.registrationEndpoint) document.getElementById("preview").classList.remo
 const show = (el, on) => el.classList.toggle("hidden", !on);
 const letterBox = document.getElementById("letterBox"), mailBox = document.getElementById("mailBox");
 const letterFields = ["passportName","dob","passportNumber","citizenship","passportExpiry"];
+const guestBox = document.getElementById("guestBox"), teamBox = document.getElementById("teamBox");
 function sync() {
+  const cat = f.category.value, guest = cat === "guest";
+  show(guestBox, guest); f.invitedBy.required = guest; f.whyAttend.required = guest;
+  show(teamBox, cat === "lt");
   const v = f.visa.value, need = v === "yes" || v === "unsure";
   show(letterBox, need); letterFields.forEach(n => f[n].required = need);
   const m = f.mailedOriginal.checked; show(mailBox, m && need); f.mailAddress.required = m && need;
 }
 f.addEventListener("change", sync); sync();
+f.passportExpiry.addEventListener("change", () => {
+  const limit = new Date("2028-03-18"); // six months after the conference
+  show(document.getElementById("expWarn"), f.passportExpiry.value && new Date(f.passportExpiry.value) < limit);
+});
 function say(msg, ok) { st.className = ok ? "ok" : "err"; st.textContent = msg; st.classList.remove("hidden"); st.scrollIntoView({ block: "nearest" }); }
 f.addEventListener("submit", async e => {
   e.preventDefault();
   if (!f.checkValidity()) { f.reportValidity(); return; }
-  const d = Object.fromEntries(new FormData(f)); d.team = [...f.querySelectorAll("[name=team]:checked")].map(x => x.value).join(", ");
+  if (f.website.value) return; // honeypot: bots fill hidden fields
+  if (f.category.value === "lt" && !f.querySelector("[name=team]:checked") && !f.teamOther.value.trim()) { say("Please choose your team, or enter it under \"Other team or group\".", false); return; }
+  const d = Object.fromEntries(new FormData(f)); delete d.website; d.team = [...f.querySelectorAll("[name=team]:checked")].map(x => x.value).join(", ");
   d.submittedAt = new Date().toISOString();
   const btn = document.getElementById("submit"); btn.disabled = true;
   if (!LTC.registrationEndpoint) { say("Preview mode: your answers were not sent. Nothing was stored.", true); btn.disabled = false; return; }
@@ -23,7 +33,8 @@ f.addEventListener("submit", async e => {
     // text/plain avoids a CORS preflight, which Apps Script web apps do not answer.
     await fetch(LTC.registrationEndpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) });
     f.reset(); sync();
-    say("Thank you! Your registration was received. A confirmation email is on its way" + (d.visa === "yes" || d.visa === "unsure" ? ", and we will send your letter of invitation within five business days." : "."), true);
+    const guest = d.category === "guest";
+    say(guest ? "Thank you! Your request was received. The organizers will review it and email you." : "Thank you! You're registered. A confirmation email is on its way" + (d.visa === "yes" || d.visa === "unsure" ? ", and we will send your letter of invitation within five business days." : "."), true);
   } catch (err) { say("Sorry, we couldn't send your registration. Please check your connection and try again, or email us.", false); }
   btn.disabled = false;
 });

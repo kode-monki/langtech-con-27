@@ -17,6 +17,9 @@ No build step. Preview locally with `python3 -m http.server` and open http://loc
 2. Deploy as a web app (execute as you, access: anyone). Copy the `/exec` URL into `registrationEndpoint` in `js/config.js`.
 3. Responses go to a *Registrations* tab. Passport details go to a separate *Letters* tab. Share the Sheet with organizers only.
 
+## Two kinds of registrant
+LT team members are *Confirmed* immediately. Guests are *Pending review*: set Status to Confirmed or Declined in the sheet, then use the **LangTech Con > Send decision emails** menu. Letters are held for pending guests.
+
 ## Letters
 1. Put Chris's signature at `letter/signature-chris-hirt.png` (transparent PNG; it is git-ignored on purpose).
 2. Fill in the yellow items in the template once (letterhead, Chris's title and contact, the "who pays" sentence in `tools/merge_letters.py`).

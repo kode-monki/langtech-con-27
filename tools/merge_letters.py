@@ -50,6 +50,7 @@ def main():
     with open(sys.argv[1], newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             if r.get("visa") not in ("yes", "unsure") and r.get("sendLetter") != "yes": continue
+            if (r.get("status") or "").lower().startswith(("pending", "declined")): print(f"SKIP {r.get('email')}: status {r['status']}"); continue
             missing = [k for k in ("passportName", "dob", "passportNumber", "citizenship") if not (r.get(k) or "").strip()]
             if missing: print(f"SKIP {r.get('email')}: missing {', '.join(missing)}"); continue
             name = re.sub(r"[^A-Za-z0-9]+", "_", r["passportName"]).strip("_")
