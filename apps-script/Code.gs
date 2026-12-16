@@ -12,7 +12,7 @@
  */
 const ORGANIZER_EMAIL = "";   // TODO: where to notify the organizers of new guest requests
 const MAIN_FIELDS = ["submittedAt","status","category","givenName","familyName","nameTag","email","org","country","role","team","teamOther",
-  "invitedBy","whyAttend","arrive","depart","fromAbroad","visa","lodging","canPickup","pickupSeats","pickupWhen","pickupPhone","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent"];
+  "invitedBy","whyAttend","arrive","depart","usCitizen","fromAbroad","visa","lodging","canPickup","pickupSeats","pickupWhen","pickupPhone","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent"];
 const LETTER_FIELDS = ["submittedAt","status","email","givenName","familyName","passportName","dob","passportNumber","citizenship",
   "passportExpiry","consulate","mailedOriginal","mailAddress","letterSent","letterSentOn"];
 
@@ -38,13 +38,14 @@ function doPost(e) {
 }
 
 function validate_(d) {
-  const need = ["givenName","familyName","email","org","country","role","category","fromAbroad","lodging","consent"];
+  const need = ["givenName","familyName","email","org","country","role","category","usCitizen","fromAbroad","lodging","consent"];
   for (const k of need) if (!d[k]) return "missing " + k;
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return "bad email";
   if (d.category !== "lt" && d.category !== "guest") return "bad category";
   if (d.category === "guest" && !(d.invitedBy && d.whyAttend)) return "missing guest details";
-  if (d.fromAbroad === "yes" && !d.visa) return "missing visa";
-  if (d.fromAbroad !== "yes") d.visa = "no";
+  const needsVisaQ = d.usCitizen === "no" && d.fromAbroad === "yes";
+  if (needsVisaQ && !d.visa) return "missing visa";
+  if (!needsVisaQ) d.visa = "no";  // US citizens and people already in the US get no letter
   if (d.visa === "yes" || d.visa === "unsure") for (const k of ["passportName","dob","passportNumber","citizenship","passportExpiry"]) if (!d[k]) return "missing " + k;
   if (d.canPickup === "yes" && !d.pickupPhone) return "missing pickupPhone";
   for (const k in d) if (typeof d[k] === "string" && d[k].length > 2000) return "too long";
