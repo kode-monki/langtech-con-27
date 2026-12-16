@@ -12,7 +12,7 @@
  */
 const ORGANIZER_EMAIL = "";   // TODO: where to notify the organizers of new guest requests
 const MAIN_FIELDS = ["submittedAt","status","category","givenName","familyName","nameTag","email","org","country","role","team","teamOther",
-  "invitedBy","whyAttend","arrive","depart","visa","lodging","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent"];
+  "invitedBy","whyAttend","arrive","depart","visa","lodging","canPickup","pickupSeats","pickupWhen","pickupPhone","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent"];
 const LETTER_FIELDS = ["submittedAt","status","email","givenName","familyName","passportName","dob","passportNumber","citizenship",
   "passportExpiry","consulate","mailedOriginal","mailAddress","letterSent","letterSentOn"];
 
@@ -44,6 +44,7 @@ function validate_(d) {
   if (d.category !== "lt" && d.category !== "guest") return "bad category";
   if (d.category === "guest" && !(d.invitedBy && d.whyAttend)) return "missing guest details";
   if (d.visa === "yes" || d.visa === "unsure") for (const k of ["passportName","dob","passportNumber","citizenship","passportExpiry"]) if (!d[k]) return "missing " + k;
+  if (d.canPickup === "yes" && !d.pickupPhone) return "missing pickupPhone";
   for (const k in d) if (typeof d[k] === "string" && d[k].length > 2000) return "too long";
   return "";
 }

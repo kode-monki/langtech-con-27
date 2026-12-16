@@ -35,7 +35,7 @@
 </fieldset>
 
 <fieldset><legend>Travel</legend>
-<div class="two"><div><label for="arrive">Arrival date and flight <small>(if known)</small></label><input id="arrive" name="arrive" placeholder="Sun Sept 12, flight no."></div>
+<div id="flightBox" class="two"><div><label for="arrive">Arrival date and flight <small>(if known)</small></label><input id="arrive" name="arrive" placeholder="Sun Sept 12, flight no."></div>
 <div><label for="depart">Departure date and flight <small>(if known)</small></label><input id="depart" name="depart" placeholder="Sat Sept 18, flight no."></div></div>
 <label>Do you need a U.S. visa to attend? *</label>
 <label class="opt"><input type="radio" name="visa" value="yes" required> Yes, I need a visa (B-1/B-2)</label>
@@ -60,12 +60,26 @@
 <label>Lodging preference *</label>
 <label class="opt"><input type="radio" name="lodging" value="shared" required> I'm happy to share a room</label>
 <label class="opt"><input type="radio" name="lodging" value="single"> I need a room to myself <small>(please explain below)</small></label>
-<label class="opt"><input type="radio" name="lodging" value="own"> I'll arrange my own lodging</label>
+<label class="opt"><input type="radio" name="lodging" value="local"> I live in the Grand Rapids area and will stay at my own home</label>
+<label class="opt"><input type="radio" name="lodging" value="own"> I'll arrange my own lodging elsewhere (hotel, friends or family)</label>
 <label for="roommate">Roommate preference <small>(optional)</small></label><input id="roommate" name="roommate">
 <label for="dietary">Dietary needs or allergies</label><input id="dietary" name="dietary">
 <label for="access">Accessibility or mobility needs</label><input id="access" name="access">
 <label for="shirt">T-shirt size <small>(we may order shirts)</small></label>
 <select id="shirt" name="shirt"><option value="">No preference</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select>
+</fieldset>
+
+<fieldset id="pickupBox"><legend>Airport pickups</legend>
+<p class="hint">Many of our guests are arriving from overseas. Rides from Gerald R. Ford International Airport (GRR) help a lot, especially for early or late flights that miss the group shuttles.</p>
+<label class="opt"><input type="checkbox" name="canPickup" id="canPickup"> I'm willing to pick people up from the airport (GRR) or take them back</label>
+<div id="pickupDetails" class="hidden">
+<div class="two"><div><label for="pickupSeats">Passengers I can take <small>(besides me)</small></label><input id="pickupSeats" name="pickupSeats" type="number" min="1" max="12"></div>
+<div><label for="pickupPhone">Phone number for coordinating *</label><input id="pickupPhone" name="pickupPhone" type="tel"></div></div>
+<label>When can you help?</label>
+<label class="opt"><input type="checkbox" name="pickupWhen" value="Sun Sept 12 arrivals"> Sunday, September 12 (arrivals)</label>
+<label class="opt"><input type="checkbox" name="pickupWhen" value="Sat Sept 18 departures"> Saturday, September 18 (departures)</label>
+<label class="opt"><input type="checkbox" name="pickupWhen" value="Other days"> Other days (tell us in the notes)</label>
+</div>
 </fieldset>
 
 <fieldset><legend>Emergency contact</legend>
