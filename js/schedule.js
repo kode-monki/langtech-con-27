@@ -12,10 +12,11 @@ function render() {
   const d = data.days[current], n = nowET();
   tabs.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-selected", i === current));
   const items = d.items.map((it, i) => ({ ...it, id: d.date + "#" + i })).filter(it => !only.checked || mine.has(it.id));
-  out.innerHTML = items.length ? items.map(it => {
+  const note = d.note ? `<p class="hint">${esc(d.note)}</p>` : "";
+  out.innerHTML = note + (items.length ? items.map(it => {
     const live = n.date === d.date && n.time >= it.start && n.time < it.end;
     return `<div class="row ${it.type}${live ? " now" : ""}"><div class="t">${fmt(it.start)}<br>${fmt(it.end)}</div><div><strong>${esc(it.title)}</strong>${live ? " <em>(now)</em>" : ""}${it.notes ? `<div class="n">${esc(it.notes)}</div>` : ""}</div><button class="star" aria-label="Add ${esc(it.title)} to my agenda" aria-pressed="${mine.has(it.id)}" data-id="${it.id}">${mine.has(it.id) ? "★" : "☆"}</button></div>`;
-  }).join("") : "<p>Nothing starred for this day yet.</p>";
+  }).join("") : "<p>Nothing starred for this day yet.</p>");
 }
 out.addEventListener("click", e => {
   const b = e.target.closest(".star"); if (!b) return;
