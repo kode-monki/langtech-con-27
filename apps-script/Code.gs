@@ -10,6 +10,7 @@
  *   the organizers only, and delete the Letters tab after the conference.
  * - Letters are held (Status = Pending review) until a guest is approved.
  */
+const GOOGLE_CLIENT_ID = "";  // TODO: same OAuth Web client ID as googleClientId in js/config.js
 const ORGANIZER_EMAIL = "";   // TODO: where to notify the organizers of new guest requests
 const MAIN_FIELDS = ["submittedAt","status","category","givenName","familyName","nameTag","email","org","country","role","team","teamOther",
   "invitedBy","whyAttend","arrive","depart","usCitizen","fromAbroad","visa","lodging","canPickup","pickupSeats","pickupWhen","pickupPhone","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent"];
@@ -20,6 +21,8 @@ function doPost(e) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents);
+    if (d.action === "me") return account_(d);
+    if (d.action === "update") return update_(d);
     const err = validate_(d); if (err) return out_("error: " + err);
     d.email = d.email.trim().toLowerCase();
     d.status = d.category === "lt" ? "Confirmed" : "Pending review";
@@ -84,4 +87,60 @@ function append_(ss, name, fields, d) {
   const sh = ss.getSheetByName(name) || ss.insertSheet(name);
   if (sh.getLastRow() === 0) sh.appendRow(fields);
   sh.appendRow(fields.map(f => d[f] === undefined ? "" : d[f]));
+}
+
+// ---------- Google sign-in: view/update own registration, attendee-only links ----------
+const EDITABLE = ["nameTag","org","country","arrive","depart","lodging","roommate","dietary","access","shirt","canPickup","pickupSeats","pickupWhen","pickupPhone","ecName","ecPhone","notes"];
+const EDITABLE_LETTER = ["passportName","dob","passportNumber","citizenship","passportExpiry","consulate","mailAddress"];
+const LODGING = ["shared","single","local","own"];
+
+/** Verifies a Google ID token with Google and returns the verified email, or "". */
+function verifiedEmail_(idToken) {
+  if (!idToken || !GOOGLE_CLIENT_ID) return "";
+  const r = UrlFetchApp.fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idToken), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return "";
+  const t = JSON.parse(r.getContentText());
+  if (t.aud !== GOOGLE_CLIENT_ID || String(t.email_verified) !== "true" || Number(t.exp) * 1000 < Date.now()) return "";
+  return String(t.email).toLowerCase();
+}
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function cell_(v) { return v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone(), "yyyy-MM-dd") : (v === null || v === undefined ? "" : String(v)); }
+/** Returns {sh, headers, row (1-based) or 0, values:{}} for the row whose email matches. */
+function rowFor_(name, email) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return { sh: sh, headers: [], row: 0, values: {} };
+  const v = sh.getDataRange().getValues(), h = v[0], ec = h.indexOf("email");
+  for (let i = 1; i < v.length; i++) if (String(v[i][ec]).toLowerCase() === email) {
+    const o = {}; h.forEach((k, j) => o[k] = cell_(v[i][j])); return { sh: sh, headers: h, row: i + 1, values: o };
+  }
+  return { sh: sh, headers: h, row: 0, values: {} };
+}
+
+function account_(d) {
+  const email = verifiedEmail_(d.idToken); if (!email) return json_({ error: "auth" });
+  const reg = rowFor_("Registrations", email);
+  if (!reg.row) return json_({ registration: null });
+  delete reg.values.decisionEmailSent;
+  const out = { registration: reg.values };
+  const L = rowFor_("Letters", email); if (L.row) out.letter = L.values;
+  if (reg.values.status === "Confirmed") {            // attendee-only links live on the "Resources" tab (title, url, description)
+    const rs = SpreadsheetApp.getActive().getSheetByName("Resources");
+    out.resources = rs && rs.getLastRow() > 1 ? rs.getRange(2, 1, rs.getLastRow() - 1, 3).getValues().filter(r => r[0] && r[1]).map(r => ({ title: r[0], url: r[1], description: r[2] })) : [];
+  }
+  return json_(out);
+}
+
+function update_(d) {
+  const email = verifiedEmail_(d.idToken); if (!email) return json_({ error: "auth" });
+  const f = d.fields || {};
+  const reg = rowFor_("Registrations", email);
+  if (!reg.row) return json_({ error: "not registered" });
+  if (reg.values.status === "Declined") return json_({ error: "not allowed" });
+  for (const k in f) if (typeof f[k] !== "string" || f[k].length > 2000) return json_({ error: "bad value" });
+  if (f.lodging && LODGING.indexOf(f.lodging) < 0) return json_({ error: "bad lodging" });
+  if (f.canPickup === "yes" && !(f.pickupPhone || reg.values.pickupPhone)) return json_({ error: "pickup needs a phone number" });
+  EDITABLE.forEach(k => { if (k in f) reg.sh.getRange(reg.row, reg.headers.indexOf(k) + 1).setValue(f[k]); });
+  const L = rowFor_("Letters", email);
+  if (L.row) EDITABLE_LETTER.forEach(k => { if (k in f) L.sh.getRange(L.row, L.headers.indexOf(k) + 1).setValue(f[k]); });
+  return json_({ ok: true });
 }

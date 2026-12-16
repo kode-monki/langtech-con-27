@@ -8,5 +8,7 @@ window.LTC = {
   // Deployed Google Apps Script web app URL (see apps-script/README.md).
   // Leave empty to run the form in preview mode (nothing is sent).
   registrationEndpoint: "",
+  // OAuth "Web application" client ID from Google Cloud (see README). Empty = sign-in disabled.
+  googleClientId: "",
   registrationDeadlineVisa: "June 1, 2027"           // TODO: confirm
 };

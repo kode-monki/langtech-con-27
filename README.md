@@ -19,6 +19,13 @@ No build step. Preview locally with `python3 -m http.server` and open http://loc
 
 Only people who are not U.S. citizens and are traveling from outside the United States are asked about visas, and only those who need a visa (or are unsure) get a letter.
 
+## Google sign-in
+The website and schedule are public. Signing in with Google is required to update a registration and to see attendee-only links (Slack etc.). Registering itself does not need a sign-in.
+1. In Google Cloud Console create an OAuth client ID of type *Web application*. Add your site's address (for example the GitHub Pages URL) and `http://localhost:8000` as *Authorized JavaScript origins*.
+2. Put the client ID in `googleClientId` in `js/config.js` **and** in `GOOGLE_CLIENT_ID` at the top of `apps-script/Code.gs`, then redeploy the Apps Script (Deploy > Manage deployments > new version).
+3. Add a *Resources* tab to the Sheet with columns `title, url, description` (row 1 is the header). Put the Slack invite link there. Only *Confirmed* registrants see it, and the link is never in the public site files.
+4. People sign in with the Google account whose email matches the one they registered with.
+
 ## Two kinds of registrant
 LT team members are *Confirmed* immediately. Guests are *Pending review*: set Status to Confirmed or Declined in the sheet, then use the **LangTech Con > Send decision emails** menu. Letters are held for pending guests.
 

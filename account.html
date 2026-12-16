@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My account · LangTech Con '27</title><meta name="theme-color" content="#12355b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg"><link rel="stylesheet" href="css/style.css">
+</head><body>
+<header class="site"><div class="in"><a class="brand" href="index.html">LangTech <b>Con</b> '27</a>
+<nav><a href="index.html">Home</a><a href="schedule.html">Schedule</a><a href="register.html">Register</a><a href="travel.html">Visa &amp; travel</a><a href="account.html" aria-current="page">My account</a></nav></div></header><main>
+<h1>My account</h1>
+<p>Sign in with your Google account to update your registration and to get the links only registered attendees can use, like our Slack channel. The website and schedule never need a sign-in.</p>
+<div id="notConfigured" class="notice hidden"><strong>Sign-in isn't set up yet.</strong> The organizers still need to connect Google sign-in.</div>
+<div id="signedOut" class="hidden">
+<p><strong>Use the Google account that has the same email address you registered with.</strong></p>
+<div id="gbtn"></div>
+<p class="hint">Haven't registered yet? <a href="register.html">Register here</a>. You can register without signing in.</p>
+</div>
+<div id="signedIn" class="hidden">
+<p>Signed in as <strong id="who"></strong> · <a href="#" id="signOut">Sign out</a></p>
+<div id="msg" role="status" class="hidden"></div>
+<div id="noReg" class="notice hidden">We couldn't find a registration for this Google account's email address. Sign in with the email you registered with, or <a href="register.html">register</a>.</div>
+<div id="acct" class="hidden">
+<p>Status: <strong id="statusText"></strong></p>
+<div id="resources" class="hidden"><h2>Attendee resources</h2><div class="grid" id="resList"></div></div>
+<div id="pendingNote" class="notice hidden">Your request is being reviewed. We'll email you, and the attendee links will appear here once you're confirmed.</div>
+<h2>My registration</h2>
+<form id="edit" novalidate><div id="fields"></div>
+<p><button class="btn dark" type="submit">Save changes</button></p></form>
+<p class="hint">To change your name, email, team or whether you need a letter of invitation, please email the organizers.</p>
+</div>
+</div>
+</main><footer>LangTech Con '27 · Prince Conference Center, Grand Rapids, Michigan · September 12–18, 2027<br>Questions? <a id="contact" href="#">Contact the organizers</a></footer>
+<script src="js/config.js"></script><script src="js/app.js"></script><script src="js/account.js"></script></body></html>

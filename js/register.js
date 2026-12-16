@@ -40,8 +40,9 @@ f.addEventListener("submit", async e => {
     // text/plain avoids a CORS preflight, which Apps Script web apps do not answer.
     await fetch(LTC.registrationEndpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) });
     f.reset(); sync();
+    st.dataset.after = "1";
     const guest = d.category === "guest";
-    say(guest ? "Thank you! Your request was received. The organizers will review it and email you." : "Thank you! You're registered. A confirmation email is on its way" + (d.visa === "yes" || d.visa === "unsure" ? ", and we will send your letter of invitation within five business days." : "."), true);
+    say(guest ? "Thank you! Your request was received. The organizers will review it and email you. You can sign in on the My account page with Google to see its status." : "Thank you! You're registered. A confirmation email is on its way" + (d.visa === "yes" || d.visa === "unsure" ? ", and we will send your letter of invitation within five business days." : "."), true);
   } catch (err) { say("Sorry, we couldn't send your registration. Please check your connection and try again, or email us.", false); }
   btn.disabled = false;
 });
