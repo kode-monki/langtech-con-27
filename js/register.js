@@ -13,7 +13,10 @@ function sync() {
   const local = f.lodging.value === "local";
   show(document.getElementById("flightBox"), !local);
   const pick = f.canPickup.checked; show(document.getElementById("pickupDetails"), pick); f.pickupPhone.required = pick;
-  const v = f.visa.value, need = v === "yes" || v === "unsure";
+  const abroad = f.fromAbroad.value === "yes";
+  show(document.getElementById("visaBox"), abroad);
+  f.querySelectorAll("[name=visa]").forEach(r => r.required = abroad);
+  const v = abroad ? f.visa.value : "no", need = abroad && (v === "yes" || v === "unsure");
   show(letterBox, need); letterFields.forEach(n => f[n].required = need);
   const m = f.mailedOriginal.checked; show(mailBox, m && need); f.mailAddress.required = m && need;
 }
@@ -29,6 +32,7 @@ f.addEventListener("submit", async e => {
   if (f.website.value) return; // honeypot: bots fill hidden fields
   if (f.category.value === "lt" && !f.querySelector("[name=team]:checked") && !f.teamOther.value.trim()) { say("Please choose your team, or enter it under \"Other team or group\".", false); return; }
   const d = Object.fromEntries(new FormData(f)); delete d.website; d.pickupWhen = [...f.querySelectorAll("[name=pickupWhen]:checked")].map(x => x.value).join(", "); d.canPickup = f.canPickup.checked ? "yes" : ""; d.team = [...f.querySelectorAll("[name=team]:checked")].map(x => x.value).join(", ");
+  if (d.fromAbroad !== "yes") d.visa = "no";
   d.submittedAt = new Date().toISOString();
   const btn = document.getElementById("submit"); btn.disabled = true;
   if (!LTC.registrationEndpoint) { say("Preview mode: your answers were not sent. Nothing was stored.", true); btn.disabled = false; return; }

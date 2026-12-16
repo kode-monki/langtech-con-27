@@ -37,14 +37,19 @@
 <fieldset><legend>Travel</legend>
 <div id="flightBox" class="two"><div><label for="arrive">Arrival date and flight <small>(if known)</small></label><input id="arrive" name="arrive" placeholder="Sun Sept 12, flight no."></div>
 <div><label for="depart">Departure date and flight <small>(if known)</small></label><input id="depart" name="depart" placeholder="Sat Sept 18, flight no."></div></div>
+<label>Will you be traveling to the conference from outside the United States? *</label>
+<label class="opt"><input type="radio" name="fromAbroad" value="yes" required> Yes</label>
+<label class="opt"><input type="radio" name="fromAbroad" value="no"> No, I'm already in the United States</label>
+<div id="visaBox" class="hidden">
 <label>Do you need a U.S. visa to attend? *</label>
-<label class="opt"><input type="radio" name="visa" value="yes" required> Yes, I need a visa (B-1/B-2)</label>
+<label class="opt"><input type="radio" name="visa" value="yes"> Yes, I need a visa (B-1/B-2)</label>
 <label class="opt"><input type="radio" name="visa" value="esta"> No, I will travel with ESTA</label>
 <label class="opt"><input type="radio" name="visa" value="no"> No, I don't need either</label>
 <label class="opt"><input type="radio" name="visa" value="unsure"> I'm not sure</label>
+</div>
 </fieldset>
 
-<fieldset id="letterBox" class="hidden"><legend>Letter of invitation</legend>
+<fieldset id="letterBox" class="hidden"><legend>Letter of invitation (for visa applicants)</legend>
 <p class="hint">We need these only to prepare your letter. Enter your name exactly as it appears on your passport. Passport details are stored with restricted access and deleted after the conference.</p>
 <div class="two"><div><label for="passportName">Full name as on passport *</label><input id="passportName" name="passportName" autocomplete="off"></div>
 <div><label for="dob">Date of birth *</label><input id="dob" name="dob" type="date"></div></div>

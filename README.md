@@ -17,6 +17,8 @@ No build step. Preview locally with `python3 -m http.server` and open http://loc
 2. Deploy as a web app (execute as you, access: anyone). Copy the `/exec` URL into `registrationEndpoint` in `js/config.js`.
 3. Responses go to a *Registrations* tab. Passport details go to a separate *Letters* tab. Share the Sheet with organizers only.
 
+Only people traveling from outside the United States are asked about visas, and only those who need a visa (or are unsure) get a letter.
+
 ## Two kinds of registrant
 LT team members are *Confirmed* immediately. Guests are *Pending review*: set Status to Confirmed or Declined in the sheet, then use the **LangTech Con > Send decision emails** menu. Letters are held for pending guests.
 
