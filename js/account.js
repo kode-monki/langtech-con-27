@@ -1,6 +1,5 @@
 // "My account": Google sign-in, view/edit own registration, attendee-only links.
 // The server (apps-script/Code.gs) verifies the Google ID token on every request.
-const TOKEN_KEY = "ltc27-idtoken";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -21,17 +20,9 @@ const LETTER_FIELDS = [
   ["mailAddress", "Mailing address for a signed original (if needed)", "textarea"],
 ];
 
-function payload(t) { try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return null; } }
-const token = () => { const t = sessionStorage.getItem(TOKEN_KEY), p = t && payload(t); return p && p.exp * 1000 > Date.now() ? t : null; };
 function say(text, ok) { const m = $("msg"); m.className = ok ? "ok" : "err"; m.id = "msg"; m.textContent = text; m.style.cssText = "padding:.8rem 1rem;border-radius:10px;margin:1rem 0;" + (ok ? "background:#e6f4ea;color:#2e7d4f" : "background:#fdecea;color:#b3261e"); m.classList.remove("hidden"); }
 
-async function api(action, extra) {
-  const r = await fetch(LTC.registrationEndpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, idToken: token(), ...extra }) });
-  const j = await r.json();
-  if (j.error === "auth") { signOut(); throw new Error("Your sign-in expired. Please sign in again."); }
-  return j;
-}
-function signOut() { sessionStorage.removeItem(TOKEN_KEY); if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); show(); }
+const api = LTCAuth.api, signOut = LTCAuth.signOut, token = LTCAuth.token;
 
 function input([name, label, type, opts], val) {
   const id = "f_" + name;
@@ -43,10 +34,11 @@ function input([name, label, type, opts], val) {
 }
 
 async function load() {
-  $("who").textContent = payload(token()).email;
+  $("who").textContent = LTCAuth.email();
   let j;
   try { j = await api("me"); } catch (e) { return say(e.message, false); }
   if (j.error) return say("Something went wrong. Please try again later.", false);
+  $("adminLink").classList.toggle("hidden", !j.isAdmin);
   $("noReg").classList.toggle("hidden", !!j.registration);
   $("acct").classList.toggle("hidden", !j.registration);
   if (!j.registration) return;
@@ -72,22 +64,12 @@ $("edit").addEventListener("submit", async e => {
 $("signOut").addEventListener("click", e => { e.preventDefault(); signOut(); });
 
 function show() {
-  const configured = LTC.googleClientId && LTC.registrationEndpoint, t = token();
+  const configured = LTCAuth.configured(), t = LTCAuth.token();
   $("notConfigured").classList.toggle("hidden", !!configured);
   $("signedOut").classList.toggle("hidden", !configured || !!t);
   $("signedIn").classList.toggle("hidden", !configured || !t);
   if (configured && t) load();
-  if (configured && !t) loadGoogle();
+  if (configured && !t) LTCAuth.renderButton($("gbtn"));
 }
-let gisLoaded = false;
-function loadGoogle() {
-  if (gisLoaded) return; gisLoaded = true;
-  const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
-  s.onload = () => {
-    google.accounts.id.initialize({ client_id: LTC.googleClientId, callback: r => { sessionStorage.setItem(TOKEN_KEY, r.credential); show(); } });
-    google.accounts.id.renderButton($("gbtn"), { theme: "filled_blue", size: "large", text: "signin_with" });
-  };
-  s.onerror = () => { gisLoaded = false; $("gbtn").textContent = "Couldn't reach Google. Check your connection and reload."; };
-  document.head.appendChild(s);
-}
+LTCAuth.onChange(show);
 show();

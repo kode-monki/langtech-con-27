@@ -26,6 +26,10 @@ The website and schedule are public. Signing in with Google is required to updat
 3. Add a *Resources* tab to the Sheet with columns `title, url, description` (row 1 is the header). Put the Slack invite link there. Only *Confirmed* registrants see it, and the link is never in the public site files.
 4. People sign in with the Google account whose email matches the one they registered with.
 
+## Organizer email lists
+Organizers open `admin.html` (linked from My account for admins), sign in with Google, and pick a quick list (confirmed, guest requests to review, letters still to send, airport volunteers, local people, and so on) or combine filters by team, role, lodging, travel and status. The page shows the count and a block of addresses to copy into Outlook, Gmail or any email client (paste into Bcc). No email is sent from the site, and no passport data is loaded on that page.
+Admins are the owner of the Google Sheet plus every address in column A of an **Admins** tab you add. To mark a letter sent, put `yes` in the `letterSent` column of the Letters tab.
+
 ## Two kinds of registrant
 LT team members are *Confirmed* immediately. Guests are *Pending review*: set Status to Confirmed or Declined in the sheet, then use the **LangTech Con > Send decision emails** menu. Letters are held for pending guests.
 

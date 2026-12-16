@@ -23,6 +23,7 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     if (d.action === "me") return account_(d);
     if (d.action === "update") return update_(d);
+    if (d.action === "adminPeople") return adminPeople_(d);
     const err = validate_(d); if (err) return out_("error: " + err);
     d.email = d.email.trim().toLowerCase();
     d.status = d.category === "lt" ? "Confirmed" : "Pending review";
@@ -121,7 +122,7 @@ function account_(d) {
   const reg = rowFor_("Registrations", email);
   if (!reg.row) return json_({ registration: null });
   delete reg.values.decisionEmailSent;
-  const out = { registration: reg.values };
+  const out = { registration: reg.values, isAdmin: isAdmin_(email) };
   const L = rowFor_("Letters", email); if (L.row) out.letter = L.values;
   if (reg.values.status === "Confirmed") {            // attendee-only links live on the "Resources" tab (title, url, description)
     const rs = SpreadsheetApp.getActive().getSheetByName("Resources");
@@ -143,4 +144,29 @@ function update_(d) {
   const L = rowFor_("Letters", email);
   if (L.row) EDITABLE_LETTER.forEach(k => { if (k in f) L.sh.getRange(L.row, L.headers.indexOf(k) + 1).setValue(f[k]); });
   return json_({ ok: true });
+}
+
+// ---------- Organizer tools ----------
+/** Admins: the Sheet's owner plus every address in the "Admins" tab (column A). */
+function isAdmin_(email) {
+  if (email === String(SpreadsheetApp.getActive().getOwner().getEmail()).toLowerCase()) return true;
+  const sh = SpreadsheetApp.getActive().getSheetByName("Admins");
+  return !!sh && sh.getLastRow() > 0 && sh.getRange(1, 1, sh.getLastRow(), 1).getValues().some(r => String(r[0]).trim().toLowerCase() === email);
+}
+
+/** Returns each registrant's address and the fields used to filter lists. Never returns passport data. */
+function adminPeople_(d) {
+  const email = verifiedEmail_(d.idToken); if (!email) return json_({ error: "auth" });
+  if (!isAdmin_(email)) return json_({ error: "not admin" });
+  const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName("Registrations");
+  if (!sh || sh.getLastRow() < 2) return json_({ people: [] });
+  const letters = {}, ls = ss.getSheetByName("Letters");
+  if (ls && ls.getLastRow() > 1) { const lv = ls.getDataRange().getValues(), lh = lv[0]; for (let i = 1; i < lv.length; i++) letters[String(lv[i][lh.indexOf("email")]).toLowerCase()] = String(lv[i][lh.indexOf("letterSent")]); }
+  const v = sh.getDataRange().getValues(), h = v[0], keep = ["status","category","givenName","familyName","email","org","country","role","team","teamOther","fromAbroad","visa","lodging","canPickup","pickupWhen"];
+  const people = v.slice(1).filter(r => r[h.indexOf("email")]).map(r => {
+    const o = {}; keep.forEach(k => o[k] = cell_(r[h.indexOf(k)]));
+    const em = o.email.toLowerCase(); o.hasLetter = em in letters; o.letterSent = !!letters[em] && letters[em].toLowerCase() !== "false";
+    return o;
+  });
+  return json_({ people: people });
 }
