@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attendees · LangTech Con '27</title><meta name="theme-color" content="#12355b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg"><link rel="stylesheet" href="css/style.css">
+</head><body>
+<header class="site"><div class="in"><a class="brand" href="index.html">LangTech <b>Con</b> '27</a>
+<nav><a href="index.html">Home</a><a href="schedule.html">Schedule</a><a href="register.html">Register</a><a href="travel.html">Visa &amp; travel</a><a href="account.html">My account</a></nav></div></header><main>
+<h1>Attendees</h1>
+<p>See who is coming. This directory is only for confirmed attendees, and only people who chose to be listed appear in it. Please use these details for conference purposes only.</p>
+<div id="notConfigured" class="notice hidden"><strong>Sign-in isn't set up yet.</strong> The organizers still need to connect Google sign-in.</div>
+<div id="signedOut" class="hidden"><p>Sign in with the Google account that has the email address you registered with.</p><div id="gbtn"></div></div>
+<div id="signedIn" class="hidden">
+<p>Signed in as <strong id="who"></strong> · <a href="#" id="signOut">Sign out</a></p>
+<div id="denied" class="notice hidden">The directory opens once your registration is confirmed. If you haven't registered, <a href="register.html">register here</a>. Guests are confirmed after the organizers review their request.</div>
+<div id="err" class="notice hidden"></div>
+<div id="tool" class="hidden">
+<div class="two"><div><label for="q">Search</label><input id="q" type="search" placeholder="Name, organization, country, team or bio"></div>
+<div><label for="teamSel">Team</label><select id="teamSel"><option value="">All teams</option></select></div></div>
+<p class="hint"><span id="count">0</span> listed. Not seeing someone? They may not have chosen to be listed.</p>
+<div class="grid" id="cards"></div>
+</div></div>
+</main><footer>LangTech Con '27 · Prince Conference Center, Grand Rapids, Michigan · September 12–18, 2027<br>Questions? <a id="contact" href="#">Contact the organizers</a></footer>
+<script src="js/config.js"></script><script src="js/app.js"></script><script src="js/auth.js"></script><script src="js/directory.js"></script></body></html>

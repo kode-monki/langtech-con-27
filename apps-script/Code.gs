@@ -13,7 +13,7 @@
 const GOOGLE_CLIENT_ID = "";  // TODO: same OAuth Web client ID as googleClientId in js/config.js
 const ORGANIZER_EMAIL = "";   // TODO: where to notify the organizers of new guest requests
 const MAIN_FIELDS = ["submittedAt","status","category","givenName","familyName","nameTag","email","org","country","role","team","teamOther",
-  "invitedBy","whyAttend","arrive","depart","usCitizen","fromAbroad","visa","lodging","canPickup","pickupSeats","pickupWhen","pickupPhone","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent"];
+  "invitedBy","whyAttend","arrive","depart","usCitizen","fromAbroad","visa","lodging","canPickup","pickupSeats","pickupWhen","pickupPhone","inDirectory","showEmail","bio","signal","whatsapp","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent"];
 const LETTER_FIELDS = ["submittedAt","status","email","givenName","familyName","passportName","dob","passportNumber","citizenship",
   "passportExpiry","consulate","mailedOriginal","mailAddress","letterSent","letterSentOn"];
 
@@ -24,6 +24,7 @@ function doPost(e) {
     if (d.action === "me") return account_(d);
     if (d.action === "update") return update_(d);
     if (d.action === "adminPeople") return adminPeople_(d);
+    if (d.action === "directory") return directory_(d);
     const err = validate_(d); if (err) return out_("error: " + err);
     d.email = d.email.trim().toLowerCase();
     d.status = d.category === "lt" ? "Confirmed" : "Pending review";
@@ -52,6 +53,7 @@ function validate_(d) {
   if (!needsVisaQ) d.visa = "no";  // US citizens and people already in the US get no letter
   if (d.visa === "yes" || d.visa === "unsure") for (const k of ["passportName","dob","passportNumber","citizenship","passportExpiry"]) if (!d[k]) return "missing " + k;
   if (d.canPickup === "yes" && !d.pickupPhone) return "missing pickupPhone";
+  const bad = directoryError_(d); if (bad) return bad;
   for (const k in d) if (typeof d[k] === "string" && d[k].length > 2000) return "too long";
   return "";
 }
@@ -91,7 +93,7 @@ function append_(ss, name, fields, d) {
 }
 
 // ---------- Google sign-in: view/update own registration, attendee-only links ----------
-const EDITABLE = ["nameTag","org","country","arrive","depart","lodging","roommate","dietary","access","shirt","canPickup","pickupSeats","pickupWhen","pickupPhone","ecName","ecPhone","notes"];
+const EDITABLE = ["inDirectory","showEmail","bio","signal","whatsapp","nameTag","org","country","arrive","depart","lodging","roommate","dietary","access","shirt","canPickup","pickupSeats","pickupWhen","pickupPhone","ecName","ecPhone","notes"];
 const EDITABLE_LETTER = ["passportName","dob","passportNumber","citizenship","passportExpiry","consulate","mailAddress"];
 const LODGING = ["shared","single","local","own"];
 
@@ -138,6 +140,7 @@ function update_(d) {
   if (!reg.row) return json_({ error: "not registered" });
   if (reg.values.status === "Declined") return json_({ error: "not allowed" });
   for (const k in f) if (typeof f[k] !== "string" || f[k].length > 2000) return json_({ error: "bad value" });
+  const bad = directoryError_(f); if (bad) return json_({ error: bad });
   if (f.lodging && LODGING.indexOf(f.lodging) < 0) return json_({ error: "bad lodging" });
   if (f.canPickup === "yes" && !(f.pickupPhone || reg.values.pickupPhone)) return json_({ error: "pickup needs a phone number" });
   EDITABLE.forEach(k => { if (k in f) reg.sh.getRange(reg.row, reg.headers.indexOf(k) + 1).setValue(f[k]); });
@@ -168,5 +171,33 @@ function adminPeople_(d) {
     const em = o.email.toLowerCase(); o.hasLetter = em in letters; o.letterSent = !!letters[em] && letters[em].toLowerCase() !== "false";
     return o;
   });
+  return json_({ people: people });
+}
+
+// ---------- Attendee directory ----------
+const PHONE_RE = /^\+?[0-9 ()-]{6,20}$/;
+function directoryError_(d) {
+  if (d.bio && String(d.bio).length > 500) return "bio too long";
+  for (const k of ["signal", "whatsapp"]) if (d[k] && !PHONE_RE.test(String(d[k]).trim())) return "bad " + k + " number";
+  return "";
+}
+
+/** Directory: only for Confirmed registrants. Lists only people who opted in. Returns just the public fields. */
+function directory_(d) {
+  const email = verifiedEmail_(d.idToken); if (!email) return json_({ error: "auth" });
+  const me = rowFor_("Registrations", email);
+  if (!me.row || me.values.status !== "Confirmed") return json_({ error: "not confirmed" });
+  const sh = SpreadsheetApp.getActive().getSheetByName("Registrations"), v = sh.getDataRange().getValues(), h = v[0];
+  const g = (r, k) => cell_(r[h.indexOf(k)]);
+  const people = v.slice(1).filter(r => g(r, "status") === "Confirmed" && g(r, "inDirectory") === "yes").map(r => ({
+    name: g(r, "nameTag") || (g(r, "givenName") + " " + g(r, "familyName")).trim(),
+    sort: g(r, "familyName").toLowerCase(),
+    org: g(r, "org"), country: g(r, "country"),
+    team: [g(r, "team"), g(r, "teamOther")].filter(Boolean).join(", "),
+    bio: g(r, "bio"),
+    email: g(r, "showEmail") === "yes" ? g(r, "email") : "",
+    signal: g(r, "signal"), whatsapp: g(r, "whatsapp")
+  })).sort((a, b) => a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : 0);
+  people.forEach(p => delete p.sort);
   return json_({ people: people });
 }

@@ -12,6 +12,7 @@ function sync() {
   show(teamBox, cat === "lt");
   const local = f.lodging.value === "local";
   show(document.getElementById("flightBox"), !local);
+  show(document.getElementById("dirBox"), f.inDirectory.checked);
   const pick = f.canPickup.checked; show(document.getElementById("pickupDetails"), pick); f.pickupPhone.required = pick;
   const abroad = f.fromAbroad.value === "yes" && f.usCitizen.value === "no";
   show(document.getElementById("visaBox"), abroad);
@@ -31,7 +32,9 @@ f.addEventListener("submit", async e => {
   if (!f.checkValidity()) { f.reportValidity(); return; }
   if (f.website.value) return; // honeypot: bots fill hidden fields
   if (f.category.value === "lt" && !f.querySelector("[name=team]:checked") && !f.teamOther.value.trim()) { say("Please choose your team, or enter it under \"Other team or group\".", false); return; }
-  const d = Object.fromEntries(new FormData(f)); delete d.website; d.pickupWhen = [...f.querySelectorAll("[name=pickupWhen]:checked")].map(x => x.value).join(", "); d.canPickup = f.canPickup.checked ? "yes" : ""; d.team = [...f.querySelectorAll("[name=team]:checked")].map(x => x.value).join(", ");
+  const d = Object.fromEntries(new FormData(f)); delete d.website; d.pickupWhen = [...f.querySelectorAll("[name=pickupWhen]:checked")].map(x => x.value).join(", "); d.canPickup = f.canPickup.checked ? "yes" : "";
+  d.inDirectory = f.inDirectory.checked ? "yes" : ""; d.showEmail = f.inDirectory.checked && f.showEmail.checked ? "yes" : "";
+  if (!f.inDirectory.checked) { d.bio = ""; d.signal = ""; d.whatsapp = ""; } d.team = [...f.querySelectorAll("[name=team]:checked")].map(x => x.value).join(", ");
   if (d.fromAbroad !== "yes" || d.usCitizen !== "no") d.visa = "no";
   d.submittedAt = new Date().toISOString();
   const btn = document.getElementById("submit"); btn.disabled = true;

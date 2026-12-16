@@ -12,6 +12,9 @@ const FIELDS = [
   ["canPickup", "Willing to pick people up from the airport?", "select", [["", "No"], ["yes", "Yes"]]],
   ["pickupSeats", "Passengers I can take", "number"], ["pickupPhone", "Phone for pickup coordination", "tel"],
   ["pickupWhen", "When I can help", "text"],
+  ["inDirectory", "Listed in the attendee directory?", "select", [["", "No, don't list me"], ["yes", "Yes, list me"]]],
+  ["showEmail", "Show my email in the directory?", "select", [["", "No"], ["yes", "Yes"]]],
+  ["bio", "Directory bio (up to 500 characters)", "textarea"], ["signal", "Signal number", "tel"], ["whatsapp", "WhatsApp number", "tel"],
   ["ecName", "Emergency contact name", "text"], ["ecPhone", "Emergency contact phone or email", "text"], ["notes", "Notes", "textarea"],
 ];
 const LETTER_FIELDS = [

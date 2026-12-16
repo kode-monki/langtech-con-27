@@ -1,5 +1,5 @@
-const CACHE = "ltc27-v3";
-const CORE = ["./","index.html","schedule.html","register.html","account.html","js/account.js","js/auth.js","travel.html","css/style.css","js/config.js","js/app.js","js/schedule.js","js/register.js","data/schedule.json","manifest.webmanifest","icons/icon.svg"];
+const CACHE = "ltc27-v4";
+const CORE = ["./","index.html","schedule.html","register.html","account.html","directory.html","js/directory.js","js/account.js","js/auth.js","travel.html","css/style.css","js/config.js","js/app.js","js/schedule.js","js/register.js","data/schedule.json","manifest.webmanifest","icons/icon.svg"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))));
 self.addEventListener("fetch", e => {
