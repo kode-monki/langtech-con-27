@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Register · LangTech Con '27</title><meta name="theme-color" content="#12355b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg"><link rel="stylesheet" href="css/style.css">
+</head><body>
+<header class="site"><div class="in"><a class="brand" href="index.html">LangTech <b>Con</b> '27</a>
+<nav><a href="index.html">Home</a><a href="schedule.html">Schedule</a><a href="register.html" aria-current="page">Register</a><a href="travel.html">Visa &amp; travel</a></nav></div></header><main>
+
+<h1>Register</h1>
+<p>One form per person. It takes about five minutes. Fields marked * are required.</p>
+<div id="preview" class="notice hidden"><strong>Preview mode.</strong> The registration service isn't connected yet, so nothing will be sent. You can still try the form.</div>
+<form id="reg" novalidate>
+<fieldset><legend>About you</legend>
+<div class="two"><div><label for="givenName">Given name *</label><input id="givenName" name="givenName" required autocomplete="given-name"></div>
+<div><label for="familyName">Family name *</label><input id="familyName" name="familyName" required autocomplete="family-name"></div></div>
+<label for="nameTag">Name on your name tag <small>(if different)</small></label><input id="nameTag" name="nameTag">
+<div class="two"><div><label for="email">Email *</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+<div><label for="org">Organization / partner *</label><input id="org" name="org" required></div></div>
+<div class="two"><div><label for="country">Country you will travel from *</label><input id="country" name="country" required autocomplete="country-name"></div>
+<div><label for="role">Role at the conference *</label><select id="role" name="role" required><option value="">Choose…</option><option>Attendee</option><option>Speaker / presenter</option><option>Team lead</option><option>Staff / organizer</option></select></div></div>
+<label>Team(s) <small>(choose all that apply)</small></label>
+<div id="teams"></div>
+<label for="teamOther">Other team or group</label><input id="teamOther" name="teamOther">
+</fieldset>
+
+<fieldset><legend>Travel</legend>
+<div class="two"><div><label for="arrive">Arrival date and flight <small>(if known)</small></label><input id="arrive" name="arrive" placeholder="Sun Sept 12, flight no."></div>
+<div><label for="depart">Departure date and flight <small>(if known)</small></label><input id="depart" name="depart" placeholder="Sat Sept 18, flight no."></div></div>
+<label>Do you need a U.S. visa to attend? *</label>
+<label class="opt"><input type="radio" name="visa" value="yes" required> Yes, I need a visa (B-1/B-2)</label>
+<label class="opt"><input type="radio" name="visa" value="esta"> No, I will travel with ESTA</label>
+<label class="opt"><input type="radio" name="visa" value="no"> No, I don't need either</label>
+<label class="opt"><input type="radio" name="visa" value="unsure"> I'm not sure</label>
+</fieldset>
+
+<fieldset id="letterBox" class="hidden"><legend>Letter of invitation</legend>
+<p class="hint">We need these only to prepare your letter. Enter your name exactly as it appears on your passport. Passport details are stored with restricted access and deleted after the conference.</p>
+<div class="two"><div><label for="passportName">Full name as on passport *</label><input id="passportName" name="passportName" autocomplete="off"></div>
+<div><label for="dob">Date of birth *</label><input id="dob" name="dob" type="date"></div></div>
+<div class="two"><div><label for="passportNumber">Passport number *</label><input id="passportNumber" name="passportNumber" autocomplete="off"></div>
+<div><label for="citizenship">Citizenship *</label><input id="citizenship" name="citizenship"></div></div>
+<div class="two"><div><label for="passportExpiry">Passport expiry date *</label><input id="passportExpiry" name="passportExpiry" type="date"></div>
+<div><label for="consulate">Where will you apply? <small>(city, country)</small></label><input id="consulate" name="consulate"></div></div>
+<label class="opt"><input type="checkbox" name="mailedOriginal" id="mailedOriginal"> My consulate requires a signed original. Please mail one.</label>
+<div id="mailBox" class="hidden"><label for="mailAddress">Mailing address *</label><textarea id="mailAddress" name="mailAddress" rows="3"></textarea></div>
+</fieldset>
+
+<fieldset><legend>Lodging and needs</legend>
+<label>Lodging preference *</label>
+<label class="opt"><input type="radio" name="lodging" value="shared" required> I'm happy to share a room</label>
+<label class="opt"><input type="radio" name="lodging" value="single"> I need a room to myself <small>(please explain below)</small></label>
+<label class="opt"><input type="radio" name="lodging" value="own"> I'll arrange my own lodging</label>
+<label for="roommate">Roommate preference <small>(optional)</small></label><input id="roommate" name="roommate">
+<label for="dietary">Dietary needs or allergies</label><input id="dietary" name="dietary">
+<label for="access">Accessibility or mobility needs</label><input id="access" name="access">
+<label for="shirt">T-shirt size <small>(we may order shirts)</small></label>
+<select id="shirt" name="shirt"><option value="">No preference</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select>
+</fieldset>
+
+<fieldset><legend>Emergency contact</legend>
+<div class="two"><div><label for="ecName">Name</label><input id="ecName" name="ecName"></div><div><label for="ecPhone">Phone or email</label><input id="ecPhone" name="ecPhone"></div></div>
+</fieldset>
+
+<label for="notes">Anything else we should know?</label><textarea id="notes" name="notes" rows="3"></textarea>
+<label class="opt" style="margin-top:1rem"><input type="checkbox" name="consent" id="consent" required> I agree that the organizers may use this information to plan the conference and prepare my letter of invitation, and that sessions will be recorded. *</label>
+<p><button class="btn dark" type="submit" id="submit">Submit registration</button></p>
+<div id="status" class="hidden" role="status"></div>
+</form>
+</main><footer>LangTech Con '27 · Prince Conference Center, Grand Rapids, Michigan · September 12–18, 2027<br>Questions? <a id="contact" href="#">Contact the organizers</a></footer>
+<script src="js/config.js"></script><script src="js/app.js"></script><script src="js/register.js"></script></body></html>

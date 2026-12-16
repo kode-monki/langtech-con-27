@@ -1,0 +1,538 @@
+{
+ "timezone": "America/Detroit",
+ "note": "Draft. Times are Eastern. Sessions are 50 minutes with 10-minute changeovers.",
+ "days": [
+  {
+   "date": "2027-09-12",
+   "label": "Sunday",
+   "items": [
+    {
+     "start": "14:00",
+     "end": "18:00",
+     "title": "Arrivals and registration",
+     "type": "other",
+     "notes": "Proposed time; confirm Prince check-in time"
+    },
+    {
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Welcome dinner",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "19:30",
+     "end": "20:15",
+     "title": "Welcome worship",
+     "type": "worship",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "date": "2027-09-13",
+   "label": "Monday",
+   "items": [
+    {
+     "start": "07:00",
+     "end": "08:30",
+     "title": "Breakfast",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "08:45",
+     "end": "09:15",
+     "title": "Worship and devotions, then announcements",
+     "type": "worship",
+     "notes": ""
+    },
+    {
+     "start": "09:25",
+     "end": "10:15",
+     "title": "Plenary",
+     "type": "plenary",
+     "notes": ""
+    },
+    {
+     "start": "10:15",
+     "end": "10:50",
+     "title": "Tea break 1",
+     "type": "break",
+     "notes": ""
+    },
+    {
+     "start": "11:00",
+     "end": "11:50",
+     "title": "Session 1",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "12:00",
+     "end": "13:00",
+     "title": "Lunch",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "13:10",
+     "end": "14:00",
+     "title": "Session 2",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "14:10",
+     "end": "15:00",
+     "title": "Session 3",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "15:00",
+     "end": "15:30",
+     "title": "Tea break 2",
+     "type": "break",
+     "notes": ""
+    },
+    {
+     "start": "15:30",
+     "end": "16:20",
+     "title": "Session 4",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "16:30",
+     "end": "17:20",
+     "title": "Session 5",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "17:30",
+     "end": "18:00",
+     "title": "Free time and prayer",
+     "type": "free",
+     "notes": ""
+    },
+    {
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Dinner",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "19:30",
+     "end": "20:30",
+     "title": "Optional evening fellowship",
+     "type": "worship",
+     "notes": "Testimony, language-group prayer or informal fellowship"
+    }
+   ]
+  },
+  {
+   "date": "2027-09-14",
+   "label": "Tuesday",
+   "items": [
+    {
+     "start": "07:00",
+     "end": "08:30",
+     "title": "Breakfast",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "08:45",
+     "end": "09:15",
+     "title": "Worship and devotions, then announcements",
+     "type": "worship",
+     "notes": ""
+    },
+    {
+     "start": "09:25",
+     "end": "10:15",
+     "title": "Plenary",
+     "type": "plenary",
+     "notes": ""
+    },
+    {
+     "start": "10:15",
+     "end": "10:50",
+     "title": "Tea break 1",
+     "type": "break",
+     "notes": ""
+    },
+    {
+     "start": "11:00",
+     "end": "11:50",
+     "title": "Session 1",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "12:00",
+     "end": "13:00",
+     "title": "Lunch",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "13:10",
+     "end": "14:00",
+     "title": "Session 2",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "14:10",
+     "end": "15:00",
+     "title": "Session 3",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "15:00",
+     "end": "15:30",
+     "title": "Tea break 2",
+     "type": "break",
+     "notes": ""
+    },
+    {
+     "start": "15:30",
+     "end": "16:20",
+     "title": "Session 4",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "16:30",
+     "end": "17:20",
+     "title": "Session 5",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "17:30",
+     "end": "18:00",
+     "title": "Free time and prayer",
+     "type": "free",
+     "notes": ""
+    },
+    {
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Dinner",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "19:30",
+     "end": "20:30",
+     "title": "Optional evening fellowship",
+     "type": "worship",
+     "notes": "Testimony, language-group prayer or informal fellowship"
+    }
+   ]
+  },
+  {
+   "date": "2027-09-15",
+   "label": "Wednesday",
+   "items": [
+    {
+     "start": "07:00",
+     "end": "08:30",
+     "title": "Breakfast",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "08:45",
+     "end": "09:15",
+     "title": "Worship and devotions, then announcements",
+     "type": "worship",
+     "notes": ""
+    },
+    {
+     "start": "09:25",
+     "end": "10:15",
+     "title": "Plenary",
+     "type": "plenary",
+     "notes": ""
+    },
+    {
+     "start": "10:15",
+     "end": "10:50",
+     "title": "Tea break 1",
+     "type": "break",
+     "notes": ""
+    },
+    {
+     "start": "11:00",
+     "end": "11:50",
+     "title": "Session 1",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "12:00",
+     "end": "13:00",
+     "title": "Lunch",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "13:00",
+     "end": "13:15",
+     "title": "Board coaches for Holland",
+     "type": "travel",
+     "notes": "Proposed time"
+    },
+    {
+     "start": "13:15",
+     "end": "20:30",
+     "title": "Holland outing",
+     "type": "outing",
+     "notes": "Proposed times. Includes tea break 2 (tea, coffee and a snack) and the Lake Michigan beach hymn sing. Dinner arrangements to be decided."
+    }
+   ]
+  },
+  {
+   "date": "2027-09-16",
+   "label": "Thursday",
+   "items": [
+    {
+     "start": "07:00",
+     "end": "08:30",
+     "title": "Breakfast",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "08:45",
+     "end": "09:15",
+     "title": "Worship and devotions, then announcements",
+     "type": "worship",
+     "notes": ""
+    },
+    {
+     "start": "09:25",
+     "end": "10:15",
+     "title": "Plenary",
+     "type": "plenary",
+     "notes": ""
+    },
+    {
+     "start": "10:15",
+     "end": "10:50",
+     "title": "Tea break 1",
+     "type": "break",
+     "notes": ""
+    },
+    {
+     "start": "11:00",
+     "end": "11:50",
+     "title": "Session 1",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "12:00",
+     "end": "13:00",
+     "title": "Lunch",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "13:10",
+     "end": "14:00",
+     "title": "Session 2",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "14:10",
+     "end": "15:00",
+     "title": "Session 3",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "15:00",
+     "end": "15:30",
+     "title": "Tea break 2",
+     "type": "break",
+     "notes": ""
+    },
+    {
+     "start": "15:30",
+     "end": "16:20",
+     "title": "Session 4",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "16:30",
+     "end": "17:20",
+     "title": "Session 5",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "17:30",
+     "end": "17:45",
+     "title": "Group photo",
+     "type": "other",
+     "notes": "Outdoors by the patio and nature preserve; Great Hall is the rain plan."
+    },
+    {
+     "start": "17:45",
+     "end": "18:00",
+     "title": "Free time and prayer",
+     "type": "free",
+     "notes": ""
+    },
+    {
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Dinner",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "19:30",
+     "end": "20:30",
+     "title": "Optional evening fellowship",
+     "type": "worship",
+     "notes": "Testimony, language-group prayer or informal fellowship"
+    }
+   ]
+  },
+  {
+   "date": "2027-09-17",
+   "label": "Friday",
+   "items": [
+    {
+     "start": "07:00",
+     "end": "08:30",
+     "title": "Breakfast",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "08:45",
+     "end": "09:15",
+     "title": "Worship and devotions, then announcements",
+     "type": "worship",
+     "notes": ""
+    },
+    {
+     "start": "09:25",
+     "end": "10:15",
+     "title": "Plenary",
+     "type": "plenary",
+     "notes": ""
+    },
+    {
+     "start": "10:15",
+     "end": "10:50",
+     "title": "Tea break 1",
+     "type": "break",
+     "notes": ""
+    },
+    {
+     "start": "11:00",
+     "end": "11:50",
+     "title": "Session 1",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "12:00",
+     "end": "13:00",
+     "title": "Lunch",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "13:10",
+     "end": "14:00",
+     "title": "Session 2",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "14:10",
+     "end": "15:00",
+     "title": "Session 3",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "15:00",
+     "end": "15:30",
+     "title": "Tea break 2",
+     "type": "break",
+     "notes": ""
+    },
+    {
+     "start": "15:30",
+     "end": "16:20",
+     "title": "Session 4",
+     "type": "session",
+     "notes": ""
+    },
+    {
+     "start": "16:30",
+     "end": "17:20",
+     "title": "Closing session",
+     "type": "plenary",
+     "notes": ""
+    },
+    {
+     "start": "17:30",
+     "end": "18:00",
+     "title": "Free time and prayer",
+     "type": "free",
+     "notes": ""
+    },
+    {
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Farewell dinner",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "19:30",
+     "end": "20:30",
+     "title": "Optional evening fellowship",
+     "type": "worship",
+     "notes": "Testimony, language-group prayer or informal fellowship"
+    }
+   ]
+  },
+  {
+   "date": "2027-09-18",
+   "label": "Saturday",
+   "items": [
+    {
+     "start": "07:00",
+     "end": "08:30",
+     "title": "Breakfast",
+     "type": "meal",
+     "notes": ""
+    },
+    {
+     "start": "08:30",
+     "end": "12:00",
+     "title": "Airport shuttles",
+     "type": "travel",
+     "notes": "Proposed window; set from attendees' flight times"
+    }
+   ]
+  }
+ ]
+}

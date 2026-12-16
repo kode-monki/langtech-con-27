@@ -1,0 +1,50 @@
+:root{--navy:#12355b;--gold:#f2b134;--paper:#f7f4ee;--ink:#1d2733;--mute:#5d6b7a;--line:#d9d3c5;--card:#fff;--ok:#2e7d4f;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper)}
+a{color:var(--navy)}
+header.site{background:var(--navy);color:#fff;position:sticky;top:0;z-index:10}
+header.site .in{max-width:1000px;margin:auto;padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center}
+header.site .brand{font-weight:700;font-size:1.15rem;color:#fff;text-decoration:none;letter-spacing:.01em}
+header.site .brand b{color:var(--gold)}
+nav{display:flex;gap:1rem;flex-wrap:wrap;margin-left:auto}
+nav a{color:#dbe6f3;text-decoration:none;padding:.2rem 0;border-bottom:2px solid transparent}
+nav a[aria-current=page],nav a:hover{color:#fff;border-color:var(--gold)}
+main{max-width:1000px;margin:auto;padding:1.5rem 1rem 3rem}
+.hero{background:linear-gradient(135deg,var(--navy),#1d4f86);color:#fff;border-radius:16px;padding:2.5rem 1.5rem;margin-bottom:1.5rem}
+.hero h1{margin:0 0 .3rem;font-size:clamp(1.9rem,5vw,3rem)}
+.hero p{margin:.2rem 0;font-size:1.1rem;color:#e6eef8}
+.btn{display:inline-block;background:var(--gold);color:#241a00;font-weight:700;padding:.65rem 1.2rem;border-radius:10px;text-decoration:none;border:0;cursor:pointer;font-size:1rem}
+.btn.alt{background:transparent;color:#fff;border:2px solid #fff;margin-left:.5rem}
+.btn.dark{background:var(--navy);color:#fff}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem}
+.card h3{margin-top:0}
+h2{margin-top:2rem}
+.notice{background:#fff7e0;border:1px solid #ecd28a;border-radius:10px;padding:.7rem 1rem;margin:1rem 0}
+.tabs{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.4rem;margin:1rem 0}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .9rem;cursor:pointer;font:inherit;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.row{display:grid;grid-template-columns:7.5rem 1fr auto;gap:.5rem 1rem;padding:.6rem .8rem;border-bottom:1px solid var(--line);align-items:start;background:#fff}
+.row:first-child{border-radius:12px 12px 0 0}.row:last-child{border-radius:0 0 12px 12px;border-bottom:0}
+.row .t{font-variant-numeric:tabular-nums;color:var(--mute)}
+.row .n{font-size:.9rem;color:var(--mute)}
+.row.session{border-left:5px solid var(--navy)}.row.plenary{border-left:5px solid var(--gold)}
+.row.break,.row.meal,.row.free{border-left:5px solid #b9c4d0;background:#fbfaf7}
+.row.worship{border-left:5px solid #7a5ea8}.row.outing{border-left:5px solid var(--ok)}.row.travel{border-left:5px solid #888}
+.row.now{outline:3px solid var(--gold);outline-offset:-3px}
+.star{background:none;border:0;font-size:1.4rem;cursor:pointer;color:#b9b19a;line-height:1}
+.star[aria-pressed=true]{color:var(--gold)}
+form fieldset{border:1px solid var(--line);border-radius:12px;background:#fff;margin:1rem 0;padding:1rem 1.2rem}
+legend{font-weight:700;padding:0 .4rem}
+label{display:block;margin:.7rem 0 .2rem;font-weight:600}
+label small,.hint{font-weight:400;color:var(--mute);font-size:.9rem}
+input,select,textarea{width:100%;font:inherit;padding:.55rem .65rem;border:1px solid #b6ad98;border-radius:8px;background:#fff}
+input[type=checkbox],input[type=radio]{width:auto;margin-right:.4rem}
+.two{display:grid;gap:0 1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.opt{font-weight:400;display:block;margin:.3rem 0}
+.hidden{display:none!important}
+#status{margin-top:1rem;padding:.8rem 1rem;border-radius:10px}
+#status.ok{background:#e6f4ea;color:var(--ok)}#status.err{background:#fdecea;color:var(--bad)}
+footer{text-align:center;color:var(--mute);padding:2rem 1rem;font-size:.9rem}
+@media(max-width:560px){.row{grid-template-columns:5.6rem 1fr auto}}
+@media print{header.site,.tabs,.star,.btn,footer{display:none}body{background:#fff}}

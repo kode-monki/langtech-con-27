@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Letter of Invitation – {{PASSPORT_NAME}}</title>
+<style>
+@page{size:Letter;margin:0.9in 1in}
+body{font:12pt/1.45 Georgia,"Times New Roman",serif;color:#111;max-width:6.5in;margin:auto}
+.letterhead{border-bottom:2px solid #12355b;padding-bottom:.6rem;margin-bottom:1.4rem;min-height:.9in}
+.letterhead .org{font:700 15pt system-ui,sans-serif;color:#12355b}
+.letterhead .addr{font:9.5pt system-ui,sans-serif;color:#444}
+.re{font-weight:bold;margin:1rem 0}
+table.det{border-collapse:collapse;margin:.8rem 0 1rem}
+table.det td{padding:.15rem 1.2rem .15rem 0;vertical-align:top}
+table.det td:first-child{font-weight:bold;white-space:nowrap}
+.sig{margin-top:1.6rem;min-height:1in}
+.sig img{height:.8in;display:block}
+.sig .line{border-top:1px solid #111;width:3in;padding-top:.2rem}
+.todo{background:#fff3b0}
+@media screen{body{padding:1rem}}
+</style></head><body>
+<!--
+  MERGE FIELDS use {{DOUBLE_BRACES}}. tools/merge_letters.py fills them from the registration export.
+  Yellow .todo spans are things the organizers must fill in once (letterhead, Chris's title, phone).
+  To add the signature: save a transparent PNG as letter/signature-chris-hirt.png.
+-->
+<div class="letterhead">
+  <div class="org"><span class="todo">[SIL Global letterhead / logo]</span></div>
+  <div class="addr"><span class="todo">[Organization street address · phone · website]</span></div>
+</div>
+
+<p>{{LETTER_DATE}}</p>
+
+<p>Consular Officer<br>U.S. Embassy or Consulate{{CONSULATE_LINE}}</p>
+
+<p class="re">Re: Invitation to attend LangTech Con '27, Grand Rapids, Michigan, September 12–18, 2027</p>
+
+<p>Dear Consular Officer,</p>
+
+<p>I am writing on behalf of {{HOST_ORG}} to invite the following person to attend <strong>LangTech Con '27</strong>, a conference for staff and partners who develop language technology to support Bible translation and language development work. We expect about 100 participants from around the world.</p>
+
+<table class="det">
+<tr><td>Full name (as in passport):</td><td>{{PASSPORT_NAME}}</td></tr>
+<tr><td>Date of birth:</td><td>{{DOB}}</td></tr>
+<tr><td>Passport number:</td><td>{{PASSPORT_NUMBER}}</td></tr>
+<tr><td>Citizenship:</td><td>{{CITIZENSHIP}}</td></tr>
+<tr><td>Role at the conference:</td><td>{{ROLE}}</td></tr>
+<tr><td>Home organization:</td><td>{{ORG}}</td></tr>
+</table>
+
+<p><strong>Conference details.</strong> LangTech Con '27 will be held from Sunday, September 12 through Saturday, September 18, 2027 at Prince Conference Center, 1800 28th Street SE, Grand Rapids, Michigan 49508 <span class="todo">[confirm address]</span>. The program runs Monday through Friday and includes plenary talks, working sessions and team meetings.</p>
+
+<p><strong>Purpose of the visit.</strong> {{PURPOSE_SENTENCE}} The visit is for the conference only, and no employment or paid work in the United States is involved.</p>
+
+<p><strong>Costs.</strong> {{COSTS_SENTENCE}}</p>
+
+<p>We expect {{GIVEN_NAME}} to return to {{HOME_COUNTRY}} promptly after the conference ends. This letter is an invitation only and does not guarantee the issuance of a visa; that decision rests with the consular officer.</p>
+
+<p>If you need to verify this invitation, please contact me or the conference coordinator: <span class="todo">[coordinator name, phone, email]</span>.</p>
+
+<p>Sincerely,</p>
+
+<div class="sig">
+  <img src="signature-chris-hirt.png" alt="" onerror="this.style.display='none'">
+  <div class="line">Chris Hirt<br><span class="todo">[Title]</span>, {{HOST_ORG}}<br><span class="todo">[Phone]</span> · <span class="todo">[Email]</span></div>
+</div>
+</body></html>

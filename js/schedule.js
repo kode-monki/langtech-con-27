@@ -1,0 +1,37 @@
+const KEY = "ltc27-agenda";
+const mine = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+const fmt = t => { let [h, m] = t.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return `${h}:${String(m).padStart(2, "0")} ${ap}`; };
+const tabs = document.getElementById("tabs"), out = document.getElementById("day"), only = document.getElementById("onlyMine");
+let data, current = 0;
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function nowET() { // current Eastern date and HH:MM
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: data.timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+}
+function render() {
+  const d = data.days[current], n = nowET();
+  tabs.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-selected", i === current));
+  const items = d.items.map((it, i) => ({ ...it, id: d.date + "#" + i })).filter(it => !only.checked || mine.has(it.id));
+  out.innerHTML = items.length ? items.map(it => {
+    const live = n.date === d.date && n.time >= it.start && n.time < it.end;
+    return `<div class="row ${it.type}${live ? " now" : ""}"><div class="t">${fmt(it.start)}<br>${fmt(it.end)}</div><div><strong>${esc(it.title)}</strong>${live ? " <em>(now)</em>" : ""}${it.notes ? `<div class="n">${esc(it.notes)}</div>` : ""}</div><button class="star" aria-label="Add ${esc(it.title)} to my agenda" aria-pressed="${mine.has(it.id)}" data-id="${it.id}">${mine.has(it.id) ? "★" : "☆"}</button></div>`;
+  }).join("") : "<p>Nothing starred for this day yet.</p>";
+}
+out.addEventListener("click", e => {
+  const b = e.target.closest(".star"); if (!b) return;
+  const id = b.dataset.id; mine.has(id) ? mine.delete(id) : mine.add(id);
+  localStorage.setItem(KEY, JSON.stringify([...mine])); render();
+});
+only.addEventListener("change", render);
+fetch("data/schedule.json").then(r => r.json()).then(j => {
+  data = j;
+  const today = nowET().date, idx = data.days.findIndex(d => d.date === today);
+  current = idx >= 0 ? idx : 0;
+  data.days.forEach((d, i) => {
+    const b = document.createElement("button"); b.role = "tab";
+    const dt = new Date(d.date + "T12:00:00");
+    b.textContent = `${d.label.slice(0, 3)} ${dt.getMonth() + 1}/${dt.getDate()}`;
+    b.onclick = () => { current = i; render(); }; tabs.appendChild(b);
+  });
+  render(); setInterval(render, 60000);
+});

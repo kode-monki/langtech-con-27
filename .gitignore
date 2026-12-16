@@ -1,0 +1,4 @@
+letters-out/
+*.csv
+letter/signature-*.png
+.DS_Store
