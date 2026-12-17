@@ -12,6 +12,7 @@ const GROUPS = [
   ["lodging", "Lodging", p => [{ shared: "Shared room", single: "Own room", local: "Local, at home", own: "Own arrangements" }[p.lodging] || p.lodging]],
   ["travel", "Travel", p => [p.fromAbroad === "yes" ? "From outside the U.S." : "Already in the U.S."].concat(p.visa === "yes" || p.visa === "unsure" ? ["Needs a visa"] : [])],
   ["letter", "Letter of invitation", p => p.hasLetter ? [p.letterSent ? "Letter sent" : "Letter not sent yet"] : []],
+  ["photo", "Photos", p => p.noPhoto === "yes" ? ["No photos"] : []],
   ["pickup", "Airport pickups", p => p.canPickup === "yes" ? ["Volunteer"].concat(p.pickupWhen.split(",").map(x => x.trim()).filter(Boolean)) : []],
 ];
 const PRESETS = [

@@ -10,11 +10,12 @@ const FIELDS = [
   ["lodging", "Lodging", "select", [["shared", "Happy to share a room"], ["single", "Need a room to myself"], ["local", "Local, staying at my own home"], ["own", "Arranging my own lodging elsewhere"]]],
   ["roommate", "Roommate preference", "text"], ["dietary", "Dietary needs or allergies", "text"], ["access", "Accessibility or mobility needs", "text"],
   ["shirt", "T-shirt size", "select", [["", "No preference"], ["XS", "XS"], ["S", "S"], ["M", "M"], ["L", "L"], ["XL", "XL"], ["2XL", "2XL"], ["3XL", "3XL"]]],
-  ["canPickup", "Willing to pick people up from the airport?", "select", [["", "No"], ["yes", "Yes"]]],
+  ["canPickup", "I'm willing to pick people up from the airport (GRR) or take them back", "check"],
   ["pickupSeats", "Passengers I can take", "number"], ["pickupPhone", "Phone for pickup coordination", "tel"],
   ["pickupWhen", "When I can help", "text"],
-  ["inDirectory", "Listed in the attendee directory?", "select", [["", "No, don't list me"], ["yes", "Yes, list me"]]],
-  ["showEmail", "Show my email in the directory?", "select", [["", "No"], ["yes", "Yes"]]],
+  ["inDirectory", "Include me in the attendee directory", "check"],
+  ["showEmail", "Show my email address to other attendees in the directory", "check"],
+  ["noPhoto", "For security reasons, please don't take my picture", "check"],
   ["bio", "Directory bio (up to 500 characters)", "textarea"], ["signal", "Signal number", "tel"], ["whatsapp", "WhatsApp number", "tel"],
   ["ecName", "Emergency contact name", "text"], ["ecPhone", "Emergency contact phone or email", "text"], ["notes", "Notes", "textarea"],
 ];
@@ -31,6 +32,7 @@ const api = LTCAuth.api, signOut = LTCAuth.signOut, token = LTCAuth.token;
 function input([name, label, type, opts], val) {
   const id = "f_" + name;
   let el;
+  if (type === "check") return `<label class="opt" for="${id}"><input type="checkbox" id="${id}" name="${name}" value="yes"${val === "yes" ? " checked" : ""}> ${esc(label)}</label>`;
   if (type === "select") el = `<select id="${id}" name="${name}">${opts.map(([v, l]) => `<option value="${esc(v)}"${v === val ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   else if (type === "textarea") el = `<textarea id="${id}" name="${name}" rows="3">${esc(val)}</textarea>`;
   else if (type === "country") el = `<input id="${id}" name="${name}" list="countryList" autocomplete="off" value="${esc(val)}">`;
@@ -65,12 +67,14 @@ async function load() {
   $("fields").innerHTML =
     section("About you", grid(["nameTag", "country"])) +
     section("Travel", flights("arriveDate", "arriveTime", "arriveFlight") + flights("departDate", "departTime", "departFlight")) +
-    section("Lodging and needs", grid(["lodging", "roommate", "dietary", "access"])) +
-    section("Profile and extras", grid(["inDirectory", "showEmail"]) + grid(["bio"]).replace('class="two"', 'class="one"') + grid(["signal", "whatsapp", "shirt"]).replace('class="two"', 'class="three"')) +
-    section("Airport pickup", grid(["canPickup", "pickupSeats", "pickupPhone", "pickupWhen"])) +
+    section("Lodging and needs", grid(["lodging", "roommate"]) + cell("dietary") + cell("access")) +
+    section("Profile and extras", cell("inDirectory") + cell("showEmail") + cell("noPhoto") + cell("bio") + flights("signal", "whatsapp", "shirt")) +
+    section("Airport pickup", cell("canPickup") + '<div id="pickupFields">' + grid(["pickupSeats", "pickupPhone"]) + cell("pickupWhen") + "</div>") +
     section("Emergency contact", grid(["ecName", "ecPhone"])) +
     section("Anything else", grid(["notes"]).replace('class="two"', 'class="one"')) +
     (hasLetter ? '<h3>Letter of invitation details</h3><p class="hint">Used only to prepare your letter and deleted after the conference.</p><div class="two">' + LETTER_FIELDS.map(f => `<div>${input(f, j.letter[f[0]])}</div>`).join("") + "</div>" : "");
+  const pk = () => $("pickupFields").classList.toggle("hidden", !$("f_canPickup").checked);
+  $("f_canPickup").addEventListener("change", pk); pk();
   $("edit").querySelector("button").classList.toggle("hidden", !editable);
   $("edit").querySelectorAll("input,select,textarea").forEach(x => x.disabled = !editable);
 }
@@ -78,6 +82,7 @@ async function load() {
 $("edit").addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData($("edit")));
+  $("edit").querySelectorAll("input[type=checkbox]").forEach(x => { d[x.name] = x.checked ? "yes" : ""; });
   if ("country" in d) { const c = canonicalCountry(d.country); if (!c) return say("Please choose your country from the list.", false); d.country = c; }
   try { const j = await api("update", { fields: d }); j.ok ? say("Saved. Thank you!", true) : say("Couldn't save: " + (j.error || "unknown error"), false); }
   catch (err) { say(err.message, false); }
@@ -87,6 +92,7 @@ $("signOut").addEventListener("click", e => { e.preventDefault(); signOut(); });
 function show() {
   const configured = LTCAuth.configured(), t = LTCAuth.token();
   $("notConfigured").classList.toggle("hidden", !!configured);
+  $("intro").classList.toggle("hidden", !!t);
   $("signedOut").classList.toggle("hidden", !configured || !!t);
   $("signedIn").classList.toggle("hidden", !configured || !t);
   if (configured && t) load();

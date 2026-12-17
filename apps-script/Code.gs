@@ -14,7 +14,7 @@ const GOOGLE_CLIENT_ID = "1032498033369-a9q911pr1vq4pbmok2tb9fq7pu4jq83u.apps.go
 const SITE_URL = "https://kode-monki.github.io/langtech-con-27/";   // where the site is hosted (end with a slash). Update if the site moves.
 const ORGANIZER_EMAIL = "";   // TODO: where to notify the organizers of new guest requests
 const MAIN_FIELDS = ["submittedAt","status","category","givenName","familyName","nameTag","email","country","role","team","teamOther",
-  "invitedBy","whyAttend","arriveDate","arriveTime","arriveFlight","departDate","departTime","departFlight","usCitizen","fromAbroad","visa","lodging","canPickup","pickupSeats","pickupWhen","pickupPhone","inDirectory","showEmail","bio","signal","whatsapp","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent"];
+  "invitedBy","whyAttend","arriveDate","arriveTime","arriveFlight","departDate","departTime","departFlight","usCitizen","fromAbroad","visa","lodging","canPickup","pickupSeats","pickupWhen","pickupPhone","inDirectory","showEmail","bio","signal","whatsapp","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent","noPhoto"];
 const LETTER_FIELDS = ["submittedAt","status","email","givenName","familyName","passportName","dob","passportNumber","citizenship",
   "passportExpiry","consulate","mailedOriginal","mailAddress","letterSent","letterSentOn"];
 
@@ -27,7 +27,7 @@ function authorizeAll() {
 }
 
 /** Open the web app URL in a browser: if you see {"ok":true,...} the deployment is live and public. */
-const CODE_VERSION = "2026-12-17-d";   // shown by the health check so you can tell which code is live
+const CODE_VERSION = "2026-12-17-e";   // shown by the health check so you can tell which code is live
 function doGet() { return json_({ ok: true, version: CODE_VERSION, service: "LangTech Con '27 registration", time: new Date().toISOString() }); }
 
 /** Any crash becomes a JSON message the website can show (otherwise the browser just says "Failed to fetch"). */
@@ -106,6 +106,7 @@ function regSummary_(d) {
     ["Lodging", LODGING_LABELS[d.lodging] || d.lodging], ["Roommate request", d.roommate],
     ["Dietary needs", d.dietary], ["Accessibility needs", d.access], ["T-shirt size", d.shirt],
     ["Airport pickups", d.canPickup === "yes" ? "Offered" + (d.pickupWhen ? ": " + d.pickupWhen : "") + (d.pickupSeats ? ", up to " + d.pickupSeats + " passengers" : "") : ""],
+    ["Photos", d.noPhoto === "yes" ? "Please don't photograph me (we'll let our photographers know)" : ""],
     ["Attendee directory", d.inDirectory === "yes" ? "Listed" + (d.showEmail === "yes" ? " (email shown)" : " (email hidden)") : "Not listed"],
     ["Emergency contact", [d.ecName, d.ecPhone].filter(Boolean).join(", ")], ["Notes", d.notes]
   ];
@@ -158,14 +159,21 @@ function findRow_(ss, name, fields, key, val) {
   const col = fields.indexOf(key) + 1, vals = sh.getRange(2, col, sh.getLastRow() - 1, 1).getValues();
   return vals.some(r => String(r[0]).toLowerCase() === val);
 }
+/** Adds any column that newer code expects (such as noPhoto) to the end of an existing tab's header row. */
+function ensureHeaders_(sh, fields) {
+  if (sh.getLastRow() === 0) { sh.appendRow(fields); return fields.slice(); }
+  const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(x => String(x).trim());
+  fields.forEach(f => { if (h.indexOf(f) < 0) { h.push(f); sh.getRange(1, h.length).setValue(f); } });
+  return h;
+}
 function append_(ss, name, fields, d) {
   const sh = ss.getSheetByName(name) || ss.insertSheet(name);
-  if (sh.getLastRow() === 0) sh.appendRow(fields);
-  sh.appendRow(fields.map(f => d[f] === undefined ? "" : d[f]));
+  const h = ensureHeaders_(sh, fields);
+  sh.appendRow(h.map(f => d[f] === undefined ? "" : d[f]));
 }
 
 // ---------- Google sign-in: view/update own registration, attendee-only links ----------
-const EDITABLE = ["inDirectory","showEmail","bio","signal","whatsapp","nameTag","country","arriveDate","arriveTime","arriveFlight","departDate","departTime","departFlight","lodging","roommate","dietary","access","shirt","canPickup","pickupSeats","pickupWhen","pickupPhone","ecName","ecPhone","notes"];
+const EDITABLE = ["inDirectory","showEmail","bio","signal","whatsapp","nameTag","country","arriveDate","arriveTime","arriveFlight","departDate","departTime","departFlight","lodging","roommate","dietary","access","shirt","canPickup","pickupSeats","pickupWhen","pickupPhone","ecName","ecPhone","notes","noPhoto"];
 const EDITABLE_LETTER = ["passportName","dob","passportNumber","citizenship","passportExpiry","consulate","mailAddress"];
 const LODGING = ["shared","single","local","own"];
 
@@ -208,6 +216,7 @@ function account_(d) {
 function update_(d) {
   const email = verifiedEmail_(d.idToken); if (!email) return json_({ error: "auth" });
   const f = d.fields || {};
+  const regSh = SpreadsheetApp.getActive().getSheetByName("Registrations"); if (regSh) ensureHeaders_(regSh, MAIN_FIELDS);
   const reg = rowFor_("Registrations", email);
   if (!reg.row) return json_({ error: "not registered" });
   if (reg.values.status === "Declined") return json_({ error: "not allowed" });
@@ -240,7 +249,7 @@ function adminPeople_(d) {
   if (!sh || sh.getLastRow() < 2) return json_({ people: [] });
   const letters = {}, ls = ss.getSheetByName("Letters");
   if (ls && ls.getLastRow() > 1) { const lv = ls.getDataRange().getValues(), lh = lv[0]; for (let i = 1; i < lv.length; i++) letters[String(lv[i][lh.indexOf("email")]).toLowerCase()] = String(lv[i][lh.indexOf("letterSent")]); }
-  const v = sh.getDataRange().getValues(), h = v[0], keep = ["status","category","givenName","familyName","email","country","role","team","teamOther","fromAbroad","visa","lodging","canPickup","pickupWhen"];
+  const v = sh.getDataRange().getValues(), h = v[0], keep = ["status","category","givenName","familyName","email","country","role","team","teamOther","fromAbroad","visa","lodging","canPickup","pickupWhen","noPhoto"];
   const people = v.slice(1).filter(r => r[h.indexOf("email")]).map(r => {
     const o = {}; keep.forEach(k => o[k] = cell_(r[h.indexOf(k)]));
     const em = o.email.toLowerCase(); o.hasLetter = em in letters; o.letterSent = !!letters[em] && letters[em].toLowerCase() !== "false";
