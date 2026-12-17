@@ -74,3 +74,5 @@ dialog{border:1px solid var(--line);border-radius:14px;max-width:560px;width:92v
 #problems ul{margin:.3rem 0 0;padding-left:1.2rem}
 
 [hidden]{display:none!important}
+
+.todo{background:#fff3b0;padding:0 .2em;border-radius:3px}
