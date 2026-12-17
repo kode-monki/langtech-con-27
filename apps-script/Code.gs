@@ -18,7 +18,20 @@ const MAIN_FIELDS = ["submittedAt","status","category","givenName","familyName",
 const LETTER_FIELDS = ["submittedAt","status","email","givenName","familyName","passportName","dob","passportNumber","citizenship",
   "passportExpiry","consulate","mailedOriginal","mailAddress","letterSent","letterSentOn"];
 
+/** Run this ONCE from the editor (select it, click Run) and approve every permission, then redeploy a new version.
+ *  Sign-in checks need the "connect to an external service" permission, which registration alone never asks for. */
+function authorizeAll() {
+  UrlFetchApp.fetch("https://oauth2.googleapis.com/tokeninfo?id_token=test", { muteHttpExceptions: true });
+  SpreadsheetApp.getActive(); MailApp.getRemainingDailyQuota(); LockService.getScriptLock(); CacheService.getScriptCache();
+  Logger.log("Permissions OK. Now Deploy > Manage deployments > Edit > New version.");
+}
+
+/** Any crash becomes a JSON message the website can show (otherwise the browser just says "Failed to fetch"). */
 function doPost(e) {
+  try { return doPost_(e); }
+  catch (err) { return json_({ error: "Server error: " + (err && err.message ? err.message : err) }); }
+}
+function doPost_(e) {
   const d = JSON.parse(e.postData.contents);
   if (d.action === "schedule") return publicSchedule_();          // public: published sessions only
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
