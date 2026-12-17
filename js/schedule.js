@@ -29,7 +29,8 @@ async function getSchedule() {
     try {   // live feed from the organizers' Sheet: published sessions only
       const r = await fetch(LTC.registrationEndpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "schedule" }) });
       const j = await r.json();
-      if (j.days && j.days.length) { localStorage.setItem("ltc27-sched", JSON.stringify(j)); return j; }
+      if (!Array.isArray(j.days)) throw new Error("unexpected response");                 // error from the service: treat like offline
+      if (j.days.length) { localStorage.setItem("ltc27-sched", JSON.stringify(j)); return j; }   // else nothing published yet: show the draft below
     } catch (e) { const c = localStorage.getItem("ltc27-sched"); if (c) return JSON.parse(c); }   // offline: last copy we saw
   }
   return (await fetch("data/schedule.json")).json();                                          // nothing published yet: the draft
