@@ -15,7 +15,7 @@ function render() {
   const note = d.note ? `<p class="hint">${esc(d.note)}</p>` : "";
   out.innerHTML = note + (items.length ? items.map(it => {
     const live = n.date === d.date && n.time >= it.start && n.time < it.end;
-    return `<div class="row ${it.type}${live ? " now" : ""}"><div class="t">${fmt(it.start)}<br>${fmt(it.end)}</div><div><strong>${esc(it.title)}</strong>${live ? " <em>(now)</em>" : ""}${it.notes ? `<div class="n">${esc(it.notes)}</div>` : ""}</div><button class="star" aria-label="Add ${esc(it.title)} to my agenda" aria-pressed="${mine.has(it.id)}" data-id="${it.id}">${mine.has(it.id) ? "★" : "☆"}</button></div>`;
+    return `<div class="row ${it.type}${live ? " now" : ""}"><div class="t">${fmt(it.start)}<br>${fmt(it.end)}</div><div><strong>${esc(it.title)}</strong>${live ? " <em>(now)</em>" : ""}${[it.room, it.speakers].filter(Boolean).length ? `<div class="n">${esc([it.room, it.speakers].filter(Boolean).join(" · "))}</div>` : ""}${it.notes ? `<div class="n">${esc(it.notes)}</div>` : ""}</div><button class="star" aria-label="Add ${esc(it.title)} to my agenda" aria-pressed="${mine.has(it.id)}" data-id="${it.id}">${mine.has(it.id) ? "★" : "☆"}</button></div>`;
   }).join("") : "<p>Nothing starred for this day yet.</p>");
 }
 out.addEventListener("click", e => {
@@ -24,7 +24,17 @@ out.addEventListener("click", e => {
   localStorage.setItem(KEY, JSON.stringify([...mine])); render();
 });
 only.addEventListener("change", render);
-fetch("data/schedule.json").then(r => r.json()).then(j => {
+async function getSchedule() {
+  if (LTC.registrationEndpoint) {
+    try {   // live feed from the organizers' Sheet: published sessions only
+      const r = await fetch(LTC.registrationEndpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "schedule" }) });
+      const j = await r.json();
+      if (j.days && j.days.length) { localStorage.setItem("ltc27-sched", JSON.stringify(j)); return j; }
+    } catch (e) { const c = localStorage.getItem("ltc27-sched"); if (c) return JSON.parse(c); }   // offline: last copy we saw
+  }
+  return (await fetch("data/schedule.json")).json();                                          // nothing published yet: the draft
+}
+getSchedule().then(j => {
   data = j;
   const today = nowET().date, idx = data.days.findIndex(d => d.date === today);
   current = idx >= 0 ? idx : 0;

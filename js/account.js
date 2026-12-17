@@ -47,6 +47,8 @@ async function load() {
   if (!j.registration) return;
   const reg = j.registration, confirmed = reg.status === "Confirmed";
   $("statusText").textContent = reg.status;
+  $("mySessions").classList.toggle("hidden", !(j.mySessions || []).length);
+  $("mySessList").innerHTML = (j.mySessions || []).map(s => `<div class="card"><strong>${esc(s.title)}</strong><br><span class="hint">${esc(s.date)} · ${esc(s.start)}–${esc(s.end)}${s.room ? " · " + esc(s.room) : ""}</span></div>`).join("");
   $("pendingNote").classList.toggle("hidden", reg.status !== "Pending review");
   $("resources").classList.toggle("hidden", !confirmed || !(j.resources || []).length);
   $("resList").innerHTML = (j.resources || []).map(r => `<div class="card"><h3><a href="${esc(r.url)}" rel="noopener">${esc(r.title)}</a></h3><p>${esc(r.description)}</p></div>`).join("");

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schedule board · LangTech Con '27</title><meta name="theme-color" content="#12355b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg"><link rel="stylesheet" href="css/style.css">
+</head><body>
+<header class="site"><div class="in"><a class="brand" href="index.html">LangTech <b>Con</b> '27</a>
+<nav><a href="index.html">Home</a><a href="schedule.html">Schedule</a><a href="register.html">Register</a><a href="travel.html">Visa &amp; travel</a><a href="directory.html">Attendees</a><a href="account.html">My account</a></nav></div></header><main>
+<h1>Organizers: schedule board</h1>
+<p class="hint"><a href="admin.html">Email lists</a> · <strong>Schedule board</strong></p>
+<div id="notConfigured" class="notice hidden"><strong>Sign-in isn't set up yet.</strong> Connect Google sign-in first (see the README).</div>
+<div id="signedOut" class="hidden"><p>Sign in with your organizer Google account.</p><div id="gbtn"></div></div>
+<div id="signedIn" class="hidden">
+<p>Signed in as <strong id="who"></strong> · <a href="#" id="signOut">Sign out</a></p>
+<div id="denied" class="notice hidden">This Google account isn't an organizer. Ask an existing organizer to add your email to the <em>Admins</em> tab of the registration sheet.</div>
+<div id="err" class="notice hidden"></div>
+<div id="tool" class="hidden">
+<div id="toast" class="hidden" role="status"></div>
+<div class="tabs" id="dayTabs"></div>
+<div class="bar">
+<button class="btn dark" id="add" type="button">+ Add session</button>
+<button class="btn alt-d" id="undo" type="button" disabled>Undo last move</button>
+<button class="btn alt-d" id="refresh" type="button">Refresh</button>
+<button class="btn alt-d" id="pubAll" type="button">Publish this day</button>
+<button class="btn alt-d" id="unpubAll" type="button">Unpublish this day</button>
+<button class="btn" id="import" type="button" hidden>Import draft schedule</button>
+</div>
+<p class="hint">Drag a session to move it (up or down for time, sideways for room). Drag its bottom edge to change the length. Click it to edit. <span class="pill pub">published</span> sessions appear on the public schedule, <span class="pill draft">draft</span> ones do not. Rooms and speakers are edited in the <em>Rooms</em> and <em>Speakers</em> tabs of the Sheet.</p>
+<div id="problems" class="notice hidden"></div>
+<div class="boardwrap"><div id="board"></div></div>
+<dialog id="dlg"><form method="dialog" id="sf">
+<h3 id="dlgTitle">Session</h3>
+<label for="sTitle">Title *</label><input id="sTitle" required maxlength="200">
+<div class="two"><div><label for="sType">Type</label><select id="sType"></select></div>
+<div><label for="sRoom">Room</label><select id="sRoom"></select></div></div>
+<div class="two"><div><label for="sDate">Date</label><input id="sDate" type="date" required></div>
+<div class="two"><div><label for="sStart">Start</label><input id="sStart" type="time" step="300" required></div><div><label for="sEnd">End</label><input id="sEnd" type="time" step="300" required></div></div></div>
+<label for="sSpeakers">Speakers <small>(comma-separated, names from the Speakers tab)</small></label><input id="sSpeakers" list="spk" autocomplete="off"><datalist id="spk"></datalist>
+<label for="sDesc">Description / notes</label><textarea id="sDesc" rows="3" maxlength="2000"></textarea>
+<div class="two"><div><label for="sExpected">Expected attendance</label><input id="sExpected" type="number" min="0"></div>
+<div><label class="opt" style="margin-top:2rem"><input type="checkbox" id="sPub"> Published (visible on the public schedule)</label></div></div>
+<p id="dlgErr" class="hint" style="color:#b3261e"></p>
+<p><button class="btn dark" value="save" id="sSave" type="submit">Save</button> <button class="btn alt-d" type="button" id="sCancel">Cancel</button> <button class="btn alt-d" type="button" id="sDelete" style="float:right;color:#b3261e">Delete</button></p>
+</form></dialog>
+</div></div>
+</main><footer>LangTech Con '27 · Prince Conference Center, Grand Rapids, Michigan · September 12–18, 2027<br>Questions? <a id="contact" href="#">Contact the organizers</a></footer>
+<script src="js/config.js"></script><script src="js/app.js"></script><script src="js/auth.js"></script><script src="js/schedule-admin.js"></script></body></html>

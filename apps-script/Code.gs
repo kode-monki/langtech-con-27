@@ -18,13 +18,19 @@ const LETTER_FIELDS = ["submittedAt","status","email","givenName","familyName","
   "passportExpiry","consulate","mailedOriginal","mailAddress","letterSent","letterSentOn"];
 
 function doPost(e) {
+  const d = JSON.parse(e.postData.contents);
+  if (d.action === "schedule") return publicSchedule_();          // public: published sessions only
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    const d = JSON.parse(e.postData.contents);
     if (d.action === "me") return account_(d);
     if (d.action === "update") return update_(d);
     if (d.action === "adminPeople") return adminPeople_(d);
     if (d.action === "directory") return directory_(d);
+    if (d.action === "adminSchedule") return adminSchedule_(d);
+    if (d.action === "saveSession") return saveSession_(d);
+    if (d.action === "deleteSession") return deleteSession_(d);
+    if (d.action === "importSessions") return importSessions_(d);
+    if (d.action === "setPublishedAll") return setPublishedAll_(d);
     const err = validate_(d); if (err) return out_("error: " + err);
     d.email = d.email.trim().toLowerCase();
     d.status = d.category === "lt" ? "Confirmed" : "Pending review";
@@ -78,7 +84,7 @@ function sendDecisionEmails() {
     sh.getRange(i + 1, c("decisionEmailSent") + 1).setValue(new Date());
   }
 }
-function onOpen() { SpreadsheetApp.getUi().createMenu("LangTech Con").addItem("Send decision emails", "sendDecisionEmails").addToUi(); }
+function onOpen() { SpreadsheetApp.getUi().createMenu("LangTech Con").addItem("Send decision emails", "sendDecisionEmails").addItem("Set up schedule tabs", "setupScheduleTabs").addToUi(); }
 
 function out_(t) { return ContentService.createTextOutput(t); }
 function findRow_(ss, name, fields, key, val) {
@@ -124,7 +130,7 @@ function account_(d) {
   const reg = rowFor_("Registrations", email);
   if (!reg.row) return json_({ registration: null });
   delete reg.values.decisionEmailSent;
-  const out = { registration: reg.values, isAdmin: isAdmin_(email) };
+  const out = { registration: reg.values, isAdmin: isAdmin_(email), mySessions: mySessions_(email) };
   const L = rowFor_("Letters", email); if (L.row) out.letter = L.values;
   if (reg.values.status === "Confirmed") {            // attendee-only links live on the "Resources" tab (title, url, description)
     const rs = SpreadsheetApp.getActive().getSheetByName("Resources");
@@ -200,4 +206,184 @@ function directory_(d) {
   })).sort((a, b) => a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : 0);
   people.forEach(p => delete p.sort);
   return json_({ people: people });
+}
+
+// ---------- Schedule: Rooms, Sessions, Speakers (and optional Days) tabs ----------
+const SESSION_FIELDS = ["id","date","start","end","title","type","room","speakers","description","expected","published","updatedAt"];
+const ROOM_FIELDS = ["name","capacity","location","equipment","notes"];
+const SPEAKER_FIELDS = ["name","email","bio","confirmed"];
+const DAY_FIELDS = ["date","label","note"];
+const TYPES = ["session","plenary","break","meal","worship","free","outing","travel","other"];
+const EVENT_TZ = "America/Detroit";
+const TEXT_COLS = { Sessions: ["date","start","end","updatedAt"], Days: ["date"] };
+
+function ensureTab_(name, fields) {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(fields);
+    (TEXT_COLS[name] || []).forEach(k => sh.getRange(1, fields.indexOf(k) + 1, sh.getMaxRows(), 1).setNumberFormat("@"));
+    if (name === "Rooms") {   // placeholders from the planning doc: confirm with Prince
+      sh.appendRow(["Great Hall", 125, "Prince Conference Center", "", "Placeholder: seats 125-180 for meetings. Confirm with Prince."]);
+      sh.appendRow(["Medium room", 80, "Prince Conference Center", "", "Placeholder: about 1,800 sq ft, 80-120 seats. Confirm with Prince."]);
+      sh.appendRow(["Breakout room 1", "", "Prince Conference Center", "", "Placeholder. Confirm with Prince."]);
+    }
+  }
+  return sh;
+}
+function setupScheduleTabs() {
+  ensureTab_("Rooms", ROOM_FIELDS); ensureTab_("Sessions", SESSION_FIELDS); ensureTab_("Speakers", SPEAKER_FIELDS);
+  try { SpreadsheetApp.getUi().alert("Schedule tabs are ready: Rooms, Sessions, Speakers."); } catch (e) {}
+}
+function ymd_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), "yyyy-MM-dd");
+  const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : "";
+}
+function hm_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), "HH:mm");
+  if (typeof v === "number" && v >= 0 && v < 1) { const mins = Math.round(v * 1440); return pad_(Math.floor(mins / 60)) + ":" + pad_(mins % 60); }
+  const m = String(v || "").trim().match(/^(\d{1,2}):(\d{2})/); return m ? pad_(+m[1]) + ":" + m[2] : "";
+}
+function pad_(n) { return (n < 10 ? "0" : "") + n; }
+/** Reads a tab into objects keyed by the given field names (by header), with dates and times normalized. */
+function readTab_(name, fields) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const v = sh.getDataRange().getValues(), h = v[0].map(x => String(x).trim()), out = [];
+  for (let i = 1; i < v.length; i++) {
+    const o = { _row: i + 1 };
+    fields.forEach(k => { const x = v[i][h.indexOf(k)]; o[k] = k === "date" ? ymd_(x) : (k === "start" || k === "end") ? hm_(x) : cell_(x); });
+    if (fields.some(k => o[k] !== "")) out.push(o);
+  }
+  return out;
+}
+function stripRow_(o) { const r = {}; for (const k in o) if (k !== "_row") r[k] = o[k]; return r; }
+
+function validateSession_(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date || "")) return "bad date";
+  if (!/^\d{2}:\d{2}$/.test(s.start || "") || !/^\d{2}:\d{2}$/.test(s.end || "")) return "bad time";
+  if (s.end <= s.start) return "end must be after start";
+  if (!s.title || String(s.title).length > 200) return "title required (max 200)";
+  if (TYPES.indexOf(s.type) < 0) return "bad type";
+  if (s.room) { const rooms = readTab_("Rooms", ROOM_FIELDS).map(r => r.name); if (rooms.indexOf(s.room) < 0) return "unknown room"; }
+  for (const k of ["speakers","description"]) if (String(s[k] || "").length > 2000) return k + " too long";
+  if (s.expected !== "" && s.expected !== undefined && !(Number(s.expected) >= 0)) return "bad expected number";
+  if (s.published !== "yes" && s.published !== "no") return "bad published";
+  return "";
+}
+function sessionRow_(s) { return SESSION_FIELDS.map(k => s[k] === undefined || s[k] === null ? "" : s[k]); }
+/** Unique version stamp for a row: time plus a random suffix, so two saves in the same millisecond still differ. */
+function stamp_() { return new Date().toISOString() + "~" + Utilities.getUuid().replace(/-/g, "").slice(0, 4); }
+function schedChanged_() { CacheService.getScriptCache().remove("schedule"); }
+function requireAdmin_(d) {
+  const email = verifiedEmail_(d.idToken); if (!email) return { err: json_({ error: "auth" }) };
+  if (!isAdmin_(email)) return { err: json_({ error: "not admin" }) };
+  return { email: email };
+}
+
+function adminSchedule_(d) {
+  const a = requireAdmin_(d); if (a.err) return a.err;
+  setupScheduleTabs_quiet_();
+  const registered = {}; readTab_("Registrations", MAIN_FIELDS).forEach(r => { if (r.status === "Confirmed") registered[r.email.toLowerCase()] = true; });
+  const speakers = readTab_("Speakers", SPEAKER_FIELDS).map(s => { const o = stripRow_(s); o.registered = !!registered[s.email.toLowerCase()]; return o; });
+  return json_({ rooms: readTab_("Rooms", ROOM_FIELDS).map(stripRow_), sessions: readTab_("Sessions", SESSION_FIELDS).map(stripRow_), speakers: speakers, types: TYPES });
+}
+function setupScheduleTabs_quiet_() { ensureTab_("Rooms", ROOM_FIELDS); ensureTab_("Sessions", SESSION_FIELDS); ensureTab_("Speakers", SPEAKER_FIELDS); }
+
+/** Creates or updates one session. Updates must send the updatedAt they loaded; if the row changed since, nothing is saved. */
+function saveSession_(d) {
+  const a = requireAdmin_(d); if (a.err) return a.err;
+  setupScheduleTabs_quiet_();
+  const s = Object.assign({}, d.session || {});
+  const err = validateSession_(s); if (err) return json_({ error: err });
+  const sh = SpreadsheetApp.getActive().getSheetByName("Sessions");
+  s.updatedAt = stamp_();
+  if (s.id) {
+    const cur = readTab_("Sessions", SESSION_FIELDS).filter(r => r.id === s.id)[0];
+    if (!cur) return json_({ error: "not found" });
+    if (cur.updatedAt !== (d.expectedUpdatedAt || "")) return json_({ error: "conflict", current: stripRow_(cur) });
+    sh.getRange(cur._row, 1, 1, SESSION_FIELDS.length).setValues([sessionRow_(s)]);
+  } else {
+    s.id = "S-" + Utilities.getUuid().replace(/-/g, "").slice(0, 8);
+    sh.appendRow(sessionRow_(s));
+  }
+  schedChanged_();
+  return json_({ ok: true, session: s });
+}
+function deleteSession_(d) {
+  const a = requireAdmin_(d); if (a.err) return a.err;
+  const sh = SpreadsheetApp.getActive().getSheetByName("Sessions");
+  const cur = readTab_("Sessions", SESSION_FIELDS).filter(r => r.id === d.id)[0];
+  if (!cur) return json_({ error: "not found" });
+  if (cur.updatedAt !== (d.expectedUpdatedAt || "")) return json_({ error: "conflict", current: stripRow_(cur) });
+  sh.deleteRow(cur._row); schedChanged_();
+  return json_({ ok: true });
+}
+/** One-time import of a draft schedule. Refuses if the Sessions tab already has rows. */
+function importSessions_(d) {
+  const a = requireAdmin_(d); if (a.err) return a.err;
+  setupScheduleTabs_quiet_();
+  if (readTab_("Sessions", SESSION_FIELDS).length) return json_({ error: "Sessions tab is not empty" });
+  const list = d.sessions || []; if (!Array.isArray(list) || list.length > 300) return json_({ error: "bad import" });
+  const rows = [];
+  for (const s of list) {
+    s.published = "no"; s.updatedAt = stamp_(); s.id = "S-" + Utilities.getUuid().replace(/-/g, "").slice(0, 8);
+    const err = validateSession_(s); if (err) return json_({ error: "import: " + err + " in '" + s.title + "'" });
+    rows.push(sessionRow_(s));
+  }
+  const sh = SpreadsheetApp.getActive().getSheetByName("Sessions");
+  sh.getRange(2, 1, rows.length, SESSION_FIELDS.length).setValues(rows);
+  schedChanged_();
+  return json_({ ok: true, count: rows.length });
+}
+function setPublishedAll_(d) {
+  const a = requireAdmin_(d); if (a.err) return a.err;
+  const val = d.value === "yes" ? "yes" : "no", sh = SpreadsheetApp.getActive().getSheetByName("Sessions");
+  const rows = readTab_("Sessions", SESSION_FIELDS);
+  rows.forEach(r => { if (!d.date || r.date === d.date) { sh.getRange(r._row, SESSION_FIELDS.indexOf("published") + 1).setValue(val); sh.getRange(r._row, SESSION_FIELDS.length).setValue(stamp_()); } });
+  schedChanged_();
+  return json_({ ok: true });
+}
+
+/** Public feed: published sessions only, same shape as data/schedule.json. */
+function publicSchedule_() {
+  const cache = CacheService.getScriptCache(), hit = cache.get("schedule");
+  if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+  const names = {}; readTab_("Days", DAY_FIELDS).forEach(x => names[x.date] = x);
+  const by = {};
+  readTab_("Sessions", SESSION_FIELDS).filter(s => s.published === "yes" && s.date && s.start && s.end)
+    .sort((a, b) => (a.date + a.start + a.end) < (b.date + b.start + b.end) ? -1 : 1)
+    .forEach(s => (by[s.date] = by[s.date] || []).push({ start: s.start, end: s.end, title: s.title, type: s.type, notes: s.description, room: s.room, speakers: s.speakers }));
+  const days = Object.keys(by).sort().map(date => ({
+    date: date, label: (names[date] && names[date].label) || Utilities.formatDate(new Date(date + "T12:00:00Z"), "UTC", "EEEE"),
+    note: (names[date] && names[date].note) || "", items: by[date] }));
+  const body = JSON.stringify({ timezone: EVENT_TZ, source: "sheet", days: days });
+  try { cache.put("schedule", body, 60); } catch (e) {}
+  return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** For speakers: their own published sessions, matched by the email in the Speakers tab. */
+function mySessions_(email) {
+  const sp = readTab_("Speakers", SPEAKER_FIELDS).filter(s => s.email.toLowerCase() === email)[0];
+  if (!sp) return [];
+  const me = sp.name.toLowerCase();
+  return readTab_("Sessions", SESSION_FIELDS)
+    .filter(s => s.published === "yes" && s.speakers.split(",").some(n => n.trim().toLowerCase() === me))
+    .sort((a, b) => (a.date + a.start) < (b.date + b.start) ? -1 : 1)
+    .map(s => ({ date: s.date, start: s.start, end: s.end, title: s.title, room: s.room }));
+}
+
+/** Keeps ids and updatedAt right when organizers edit the Sessions tab by hand. */
+function onEdit(e) {
+  const sh = e.range.getSheet(); if (sh.getName() !== "Sessions") return;
+  const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], idc = h.indexOf("id") + 1, uc = h.indexOf("updatedAt") + 1, tc = h.indexOf("title") + 1;
+  if (!idc || !uc) return;
+  const first = Math.max(2, e.range.getRow()), last = e.range.getLastRow();
+  for (let r = first; r <= last; r++) {
+    if (sh.getRange(r, tc).getValue() === "" && sh.getRange(r, idc).getValue() === "") continue;
+    if (sh.getRange(r, idc).getValue() === "") sh.getRange(r, idc).setValue("S-" + Utilities.getUuid().replace(/-/g, "").slice(0, 8));
+    if (e.range.getColumn() > uc || e.range.getLastColumn() < uc) sh.getRange(r, uc).setValue(stamp_());
+  }
+  schedChanged_();
 }

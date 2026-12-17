@@ -26,6 +26,17 @@ The website and schedule are public. Signing in with Google is required to updat
 3. Add a *Resources* tab to the Sheet with columns `title, url, description` (row 1 is the header). Put the Slack invite link there. Only *Confirmed* registrants see it, and the link is never in the public site files.
 4. People sign in with the Google account whose email matches the one they registered with.
 
+## Schedule: Rooms, Sessions, Speakers
+The schedule lives in three tabs of the registration Sheet (created automatically the first time an organizer opens the board, or from the menu *LangTech Con > Set up schedule tabs*):
+- **Rooms:** `name, capacity, location, equipment, notes`. Placeholder rooms are added. Replace them with the real Prince rooms.
+- **Sessions:** `id, date, start, end, title, type, room, speakers, description, expected, published, updatedAt`. Normally you don't type in this tab, the board does, but you can. `id` and `updatedAt` fill themselves in.
+- **Speakers:** `name, email, bio, confirmed` (put `yes` when confirmed). Speaker names in a session must match the Speakers tab. Matching the email to a confirmed registration shows whether they have registered, and lets speakers see their own sessions under My account.
+- **Days** (optional): `date, label, note` for a note shown at the top of a day.
+
+**Schedule board** (`admin-schedule.html`, organizers only): drag a session to move it between rooms and times, drag its bottom edge to change the length, click to edit, *Add session* for new ones, *Undo last move*. It warns about double-booked rooms, speakers in two places, rooms too small for the expected attendance, sessions with no room or speaker, and speakers who haven't confirmed or registered. If two organizers change the same session, the second save is refused with a message instead of overwriting. *Import draft schedule* loads `data/schedule.json` into an empty Sessions tab (unpublished).
+
+**Public schedule:** only rows with `published = yes` appear on the public Schedule page, which reads them live from the Sheet (cached for a minute), keeps a copy for offline use, and falls back to `data/schedule.json` while nothing is published.
+
 ## Attendee directory
 `directory.html` lists attendees who opted in on the registration form (or later under My account). It needs a Google sign-in and a *Confirmed* registration, so it is never public. Listed people show name (or name-tag name), organization, country and team, plus an optional bio, email, Signal and WhatsApp number that they choose to share. Nothing else (passport details, lodging, pickup phone, emergency contact) is ever returned by the directory.
 
