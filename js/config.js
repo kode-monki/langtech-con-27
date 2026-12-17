@@ -4,7 +4,7 @@ window.LTC = {
   dates: "September 12–18, 2027",
   venue: "Prince Conference Center, Grand Rapids, Michigan",
   firstDay: "2027-09-12", lastDay: "2027-09-18",
-  contactEmail: "langtechcon@example.org",          // TODO: real conference address
+  contactEmail: "ltcon@sil.org",
   // Deployed Google Apps Script web app URL (see apps-script/README.md).
   // Leave empty to run the form in preview mode (nothing is sent).
   registrationEndpoint: "https://script.google.com/macros/s/AKfycbylLZ71_G7rCKmOB8rV5ADKgrGdtA0__v5SZ4a46Ja1AvaZQV7HoR_PaNOHX80y1plG/exec",
