@@ -10,7 +10,7 @@
  *   the organizers only, and delete the Letters tab after the conference.
  * - Letters are held (Status = Pending review) until a guest is approved.
  */
-const GOOGLE_CLIENT_ID = "";  // TODO: same OAuth Web client ID as googleClientId in js/config.js
+const GOOGLE_CLIENT_ID = "1032498033369-a9q911pr1vq4pbmok2tb9fq7pu4jq83u.apps.googleusercontent.com";  // TODO: same OAuth Web client ID as googleClientId in js/config.js
 const ORGANIZER_EMAIL = "";   // TODO: where to notify the organizers of new guest requests
 const MAIN_FIELDS = ["submittedAt","status","category","givenName","familyName","nameTag","email","country","role","team","teamOther",
   "invitedBy","whyAttend","arriveDate","arriveTime","arriveFlight","departDate","departTime","departFlight","usCitizen","fromAbroad","visa","lodging","canPickup","pickupSeats","pickupWhen","pickupPhone","inDirectory","showEmail","bio","signal","whatsapp","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent"];

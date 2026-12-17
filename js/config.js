@@ -9,6 +9,6 @@ window.LTC = {
   // Leave empty to run the form in preview mode (nothing is sent).
   registrationEndpoint: "",
   // OAuth "Web application" client ID from Google Cloud (see README). Empty = sign-in disabled.
-  googleClientId: "",
+  googleClientId: "1032498033369-a9q911pr1vq4pbmok2tb9fq7pu4jq83u.apps.googleusercontent.com",
   registrationDeadlineVisa: "June 1, 2027"           // TODO: confirm
 };
