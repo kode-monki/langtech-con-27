@@ -42,7 +42,7 @@ async function load() {
   $("who").textContent = LTCAuth.email();
   let j;
   try { j = await api("me"); } catch (e) { return say(e.message, false); }
-  if (j.error) return say("Something went wrong. Please try again later.", false);
+  if (j.error) return say("Something went wrong: " + j.error, false);
   $("adminLink").classList.toggle("hidden", !j.isAdmin);
   $("noReg").classList.toggle("hidden", !!j.registration);
   $("acct").classList.toggle("hidden", !j.registration);
