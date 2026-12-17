@@ -10,7 +10,7 @@ Website and installable app (PWA) for LangTech Con '27, Prince Conference Center
 | Letter of invitation | `letter/letter-template.html`, filled by `tools/merge_letters.py` |
 | Settings | `js/config.js` |
 
-No build step. Preview locally with `python3 -m http.server` and open http://localhost:8000. Host on any static host (GitHub Pages works).
+No build step. Preview locally with `python3 -m http.server` and open http://localhost:8000. See `HOSTING.md` for publishing now (GitHub Pages) and moving to another host later.
 
 ## Registration backend
 1. Create a Google Sheet owned by the organizers. Paste `apps-script/Code.gs` into Extensions > Apps Script.
