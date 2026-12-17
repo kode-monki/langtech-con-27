@@ -73,7 +73,10 @@ async function load() {
     section("Emergency contact", grid(["ecName", "ecPhone"])) +
     section("Anything else", grid(["notes"]).replace('class="two"', 'class="one"')) +
     (hasLetter ? '<h3>Letter of invitation details</h3><p class="hint">Used only to prepare your letter and deleted after the conference.</p><div class="two">' + LETTER_FIELDS.map(f => `<div>${input(f, j.letter[f[0]])}</div>`).join("") + "</div>" : "");
-  const pk = () => $("pickupFields").classList.toggle("hidden", !$("f_canPickup").checked);
+  // Mark what is required: country always; the pickup phone number while pickups are ticked.
+  const star = (id, on) => { const l = document.querySelector(`label[for=${id}]`); if (l) l.innerHTML = l.innerHTML.replace(/ <span class="req">\*<\/span>$/, "") + (on ? ' <span class="req">*</span>' : ""); };
+  star("f_country", true);
+  const pk = () => { const on = $("f_canPickup").checked; $("pickupFields").classList.toggle("hidden", !on); star("f_pickupPhone", on); $("f_pickupPhone").required = on; };
   $("f_canPickup").addEventListener("change", pk); pk();
   $("edit").querySelector("button").classList.toggle("hidden", !editable);
   $("edit").querySelectorAll("input,select,textarea").forEach(x => x.disabled = !editable);
@@ -84,6 +87,7 @@ $("edit").addEventListener("submit", async e => {
   const d = Object.fromEntries(new FormData($("edit")));
   $("edit").querySelectorAll("input[type=checkbox]").forEach(x => { d[x.name] = x.checked ? "yes" : ""; });
   if ("country" in d) { const c = canonicalCountry(d.country); if (!c) return say("Please choose your country from the list.", false); d.country = c; }
+  if (d.canPickup === "yes" && !(d.pickupPhone || "").trim()) { $("f_pickupPhone").focus(); return say("Please add a phone number we can use to coordinate airport pickups (or untick the pickup box).", false); }
   try { const j = await api("update", { fields: d }); j.ok ? say("Saved. Thank you!", true) : say("Couldn't save: " + (j.error || "unknown error"), false); }
   catch (err) { say(err.message, false); }
 });
