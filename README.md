@@ -45,7 +45,7 @@ Organizers open `admin.html` (linked from My account for admins), sign in with G
 Admins are the owner of the Google Sheet plus every address in column A of an **Admins** tab you add. To mark a letter sent, put `yes` in the `letterSent` column of the Letters tab.
 
 ## Privacy policy and terms
-`privacy.html` and `terms.html` are linked from every page footer and from the registration consent box. They are written from what the site actually does, but they are a **draft**: yellow `[bracketed]` items still need decisions (host organization, retention dates, fees and refunds, code of conduct, governing law), and SIL's legal or compliance people should review them before you publish. Use the privacy page address as the "Privacy policy link" on the Google Cloud consent screen.
+`privacy.html` and `terms.html` are linked from every page footer and from the registration consent box. They are written from what the site actually does, but they are a **draft**: yellow `[bracketed]` items still need decisions (retention dates, fees and refunds, code of conduct, governing law), and SIL's legal or compliance people should review them before you publish. Use the privacy page address as the "Privacy policy link" on the Google Cloud consent screen.
 
 ## Roles
 Everyone registers as **Attendee**. To make someone a speaker, team lead or organizer, change the `role` column in the Registrations tab to `Speaker / presenter`, `Team lead` or `Staff / organizer`. The organizer email lists can filter by role, and the letter template uses it.
