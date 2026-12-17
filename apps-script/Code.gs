@@ -37,13 +37,15 @@ function doPost(e) {
 function doPost_(e) {
   const d = JSON.parse(e.postData.contents);
   if (d.action === "schedule") return publicSchedule_();          // public: published sessions only
+  if (d.action === "ping") return json_({ ok: true, pong: true });
+  // Read-only actions don't need the lock (and so never wait behind a write).
+  if (d.action === "me") return account_(d);
+  if (d.action === "adminPeople") return adminPeople_(d);
+  if (d.action === "directory") return directory_(d);
+  if (d.action === "adminSchedule") return adminSchedule_(d);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    if (d.action === "me") return account_(d);
     if (d.action === "update") return update_(d);
-    if (d.action === "adminPeople") return adminPeople_(d);
-    if (d.action === "directory") return directory_(d);
-    if (d.action === "adminSchedule") return adminSchedule_(d);
     if (d.action === "saveSession") return saveSession_(d);
     if (d.action === "deleteSession") return deleteSession_(d);
     if (d.action === "importSessions") return importSessions_(d);
