@@ -57,7 +57,19 @@ async function load() {
   const editable = reg.status !== "Declined";
   const hasLetter = !!j.letter;
   fillCountryList($("countryList"));
-  $("fields").innerHTML = '<div class="two">' + FIELDS.map(f => { const h = `<div>${input(f, reg[f[0]])}</div>`; return f[0] === "arriveDate" || f[0] === "departDate" ? '<div class="three">' + h : (f[0] === "arriveFlight" || f[0] === "departFlight" ? h + "</div>" : h); }).join("") + "</div>" +
+  const by = {}; FIELDS.forEach(f => by[f[0]] = f);
+  const cell = k => `<div>${input(by[k], reg[k])}</div>`;
+  const grid = keys => '<div class="two">' + keys.map(cell).join("") + "</div>";
+  const flights = (a, b, c2) => '<div class="three">' + [a, b, c2].map(cell).join("") + "</div>";
+  const section = (title, body) => `<fieldset><legend>${title}</legend>${body}</fieldset>`;
+  $("fields").innerHTML =
+    section("About you", grid(["nameTag", "country"])) +
+    section("Travel", flights("arriveDate", "arriveTime", "arriveFlight") + flights("departDate", "departTime", "departFlight")) +
+    section("Lodging and needs", grid(["lodging", "roommate", "dietary", "access"])) +
+    section("Profile and extras", grid(["inDirectory", "showEmail"]) + grid(["bio"]).replace('class="two"', 'class="one"') + grid(["signal", "whatsapp", "shirt"]).replace('class="two"', 'class="three"')) +
+    section("Airport pickup", grid(["canPickup", "pickupSeats", "pickupPhone", "pickupWhen"])) +
+    section("Emergency contact", grid(["ecName", "ecPhone"])) +
+    section("Anything else", grid(["notes"]).replace('class="two"', 'class="one"')) +
     (hasLetter ? '<h3>Letter of invitation details</h3><p class="hint">Used only to prepare your letter and deleted after the conference.</p><div class="two">' + LETTER_FIELDS.map(f => `<div>${input(f, j.letter[f[0]])}</div>`).join("") + "</div>" : "");
   $("edit").querySelector("button").classList.toggle("hidden", !editable);
   $("edit").querySelectorAll("input,select,textarea").forEach(x => x.disabled = !editable);
