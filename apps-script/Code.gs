@@ -27,7 +27,7 @@ function authorizeAll() {
 }
 
 /** Open the web app URL in a browser: if you see {"ok":true,...} the deployment is live and public. */
-const CODE_VERSION = "2026-12-17-e";   // shown by the health check so you can tell which code is live
+const CODE_VERSION = "2026-12-17-f";   // shown by the health check so you can tell which code is live
 function doGet() { return json_({ ok: true, version: CODE_VERSION, service: "LangTech Con '27 registration", time: new Date().toISOString() }); }
 
 /** Any crash becomes a JSON message the website can show (otherwise the browser just says "Failed to fetch"). */
@@ -68,7 +68,7 @@ function doPost_(e) {
       if (ORGANIZER_EMAIL) MailApp.sendEmail(ORGANIZER_EMAIL, "LangTech Con '27: new guest request from " + d.givenName + " " + d.familyName, d.country + "\nInvited by: " + d.invitedBy + "\nWhy: " + d.whyAttend + "\n\nReview it in the Registrations sheet.");
     }
     return out_("ok");
-  } finally { lock.release(); }
+  } finally { lock.releaseLock(); }
 }
 
 function validate_(d) {
