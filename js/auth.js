@@ -19,6 +19,15 @@ window.LTCAuth = (() => {
     s.onload = () => {
       google.accounts.id.initialize({ client_id: LTC.googleClientId, callback: r => { sessionStorage.setItem(KEY, r.credential); onChange(); } });
       google.accounts.id.renderButton(el, { theme: "filled_blue", size: "large", text: "signin_with" });
+      // If Google refuses to draw the button (usually this site's address is missing from the OAuth client's
+      // "Authorized JavaScript origins"), say so instead of showing nothing.
+      setTimeout(() => {
+        if (!el.querySelector("iframe, div[role=button]")) {
+          const m = document.createElement("p"); m.className = "notice";
+          m.innerHTML = "<strong>The Google sign-in button didn't load.</strong> Try reloading. If it still doesn't appear, the organizers need to add <code>" + location.origin + "</code> to the Google sign-in settings (Authorized JavaScript origins).";
+          el.after(m);
+        }
+      }, 4000);
     };
     s.onerror = () => { loading = false; el.textContent = "Couldn't reach Google. Check your connection and reload."; };
     document.head.appendChild(s);

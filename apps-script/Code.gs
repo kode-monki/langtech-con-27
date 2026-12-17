@@ -11,6 +11,7 @@
  * - Letters are held (Status = Pending review) until a guest is approved.
  */
 const GOOGLE_CLIENT_ID = "1032498033369-a9q911pr1vq4pbmok2tb9fq7pu4jq83u.apps.googleusercontent.com";  // TODO: same OAuth Web client ID as googleClientId in js/config.js
+const SITE_URL = "https://kode-monki.github.io/langtech-con-27/";   // where the site is hosted (end with a slash). Update if the site moves.
 const ORGANIZER_EMAIL = "";   // TODO: where to notify the organizers of new guest requests
 const MAIN_FIELDS = ["submittedAt","status","category","givenName","familyName","nameTag","email","country","role","team","teamOther",
   "invitedBy","whyAttend","arriveDate","arriveTime","arriveFlight","departDate","departTime","departFlight","usCitizen","fromAbroad","visa","lodging","canPickup","pickupSeats","pickupWhen","pickupPhone","inDirectory","showEmail","bio","signal","whatsapp","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent"];
@@ -37,12 +38,14 @@ function doPost(e) {
     d.status = d.category === "lt" ? "Confirmed" : "Pending review";
     const ss = SpreadsheetApp.getActive();
     const dupe = findRow_(ss, "Registrations", MAIN_FIELDS, "email", d.email);
-    if (dupe) { MailApp.sendEmail(d.email, "LangTech Con '27: you're already registered", "We already have a registration for this email address. Reply to this email if you need to change something."); return out_("ok"); }
+    if (dupe) { MailApp.sendEmail({ to: d.email, name: "LangTech Con '27", subject: "LangTech Con '27: you're already registered", body: "We already have a registration for this email address. To see or change it, sign in with Google using this email address:\n" + SITE_URL + "account.html\n\nThe LangTech Con team" }); return out_("ok"); }
     append_(ss, "Registrations", MAIN_FIELDS, d);
     if (d.visa === "yes" || d.visa === "unsure") append_(ss, "Letters", LETTER_FIELDS, d);
     if (d.category === "lt") sendConfirmed_(d);
     else {
-      MailApp.sendEmail(d.email, "LangTech Con '27: request received", "Hello " + d.givenName + ",\n\nThank you for your interest in LangTech Con '27. The organizers will review your request and email you. Space is limited.\n\nThe LangTech Con team");
+      sendMail_(d.email, "LangTech Con '27: request received",
+        ["Hello " + d.givenName + ",", "Thank you for your interest in LangTech Con '27. The organizers will review your request and email you. Space is limited.", "Your registration is saved. You can sign in to see its status or change your details."],
+        d, "If anything above is wrong, you can fix it after signing in, or reply to this email.");
       if (ORGANIZER_EMAIL) MailApp.sendEmail(ORGANIZER_EMAIL, "LangTech Con '27: new guest request from " + d.givenName + " " + d.familyName, d.country + "\nInvited by: " + d.invitedBy + "\nWhy: " + d.whyAttend + "\n\nReview it in the Registrations sheet.");
     }
     return out_("ok");
@@ -65,11 +68,54 @@ function validate_(d) {
   return "";
 }
 
+const LODGING_LABELS = { shared: "Happy to share a room", single: "Needs a room alone", local: "Local, staying at home", own: "Own arrangements elsewhere" };
+function htmlEsc_(s) { return String(s === undefined || s === null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])); }
+function when_(date, time, flight) { return [date, time && "at " + time, flight && "(flight " + flight + ")"].filter(Boolean).join(" "); }
+
+/** What we tell people we have on file. Passport details are deliberately not repeated in email. */
+function regSummary_(d) {
+  const abroad = d.usCitizen === "no" && d.fromAbroad === "yes", letter = abroad && (d.visa === "yes" || d.visa === "unsure");
+  const rows = [
+    ["Name", (d.givenName + " " + d.familyName).trim()], ["Name tag", d.nameTag], ["Email", d.email], ["Country you travel from", d.country],
+    ["Joining as", d.category === "guest" ? "Guest (request under review)" : "Language technology team member"],
+    ["Team", [d.team, d.teamOther].filter(Boolean).join(", ")],
+    ["U.S. citizen", d.usCitizen === "yes" ? "Yes" : "No"],
+    ["Traveling from outside the U.S.", d.fromAbroad === "yes" ? "Yes" : "No"],
+    ["Visa", abroad ? ({ yes: "Needs a visa", esta: "Traveling with ESTA", no: "No visa needed", unsure: "Not sure" }[d.visa] || "") : ""],
+    ["Letter of invitation", letter ? "Your passport details were received for your letter. They aren't repeated here." : ""],
+    ["Arrival", when_(d.arriveDate, d.arriveTime, d.arriveFlight)], ["Departure", when_(d.departDate, d.departTime, d.departFlight)],
+    ["Lodging", LODGING_LABELS[d.lodging] || d.lodging], ["Roommate request", d.roommate],
+    ["Dietary needs", d.dietary], ["Accessibility needs", d.access], ["T-shirt size", d.shirt],
+    ["Airport pickups", d.canPickup === "yes" ? "Offered" + (d.pickupWhen ? ": " + d.pickupWhen : "") + (d.pickupSeats ? ", up to " + d.pickupSeats + " passengers" : "") : ""],
+    ["Attendee directory", d.inDirectory === "yes" ? "Listed" + (d.showEmail === "yes" ? " (email shown)" : " (email hidden)") : "Not listed"],
+    ["Emergency contact", [d.ecName, d.ecPhone].filter(Boolean).join(", ")], ["Notes", d.notes]
+  ];
+  return rows.filter(r => r[1]);
+}
+
+/** Sends one email with a plain-text and an HTML version. */
+function sendMail_(to, subject, intro, d, closing) {
+  const acct = SITE_URL + "account.html", rows = d ? regSummary_(d) : [];
+  const text = [intro.join("\n\n")]
+    .concat(rows.length ? ["Your registration", rows.map(r => r[0] + ": " + r[1]).join("\n")] : [])
+    .concat(["Sign in with Google (use this same email address) to see or change your registration:\n" + acct, closing, "The LangTech Con team"]).join("\n\n");
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#1d2733;max-width:600px">' +
+    intro.map(p => "<p>" + htmlEsc_(p) + "</p>").join("") +
+    (rows.length ? '<h3 style="margin:18px 0 6px;color:#12355b">Your registration</h3><table style="border-collapse:collapse;width:100%">' +
+      rows.map(r => '<tr><td style="padding:4px 12px 4px 0;color:#5d6b7a;vertical-align:top;white-space:nowrap">' + htmlEsc_(r[0]) + '</td><td style="padding:4px 0;border-bottom:1px solid #eee">' + htmlEsc_(r[1]) + "</td></tr>").join("") + "</table>" : "") +
+    '<p style="margin:22px 0"><a href="' + acct + '" style="background:#f2b134;color:#241a00;font-weight:bold;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">Sign in to see or change your registration</a></p>' +
+    '<p style="color:#5d6b7a;font-size:13px">Sign in with Google using this same email address. Or copy this link: ' + htmlEsc_(acct) + "</p>" +
+    "<p>" + htmlEsc_(closing) + "</p><p>The LangTech Con team</p></div>";
+  MailApp.sendEmail({ to: to, subject: subject, body: text, htmlBody: html, name: "LangTech Con '27" });
+}
+
 function sendConfirmed_(d) {
-  MailApp.sendEmail(d.email, "LangTech Con '27: you're registered",
-    "Hello " + d.givenName + ",\n\nYou're registered for LangTech Con '27 (September 12-18, 2027, Prince Conference Center, Grand Rapids, Michigan).\n" +
-    (d.visa === "yes" || d.visa === "unsure" ? "\nWe will email your letter of invitation within five business days. Please apply for your visa as soon as you receive it.\n" : "") +
-    "\nIf anything is wrong, reply to this email.\n\nThe LangTech Con team");
+  const letter = d.usCitizen === "no" && d.fromAbroad === "yes" && (d.visa === "yes" || d.visa === "unsure");
+  sendMail_(d.email, "LangTech Con '27: you're registered",
+    ["Hello " + d.givenName + ",", "You're registered for LangTech Con '27 (September 12-18, 2027, Prince Conference Center, Grand Rapids, Michigan)."]
+      .concat(letter ? ["We will email your letter of invitation within five business days. Please apply for your visa as soon as you receive it."] : [])
+      .concat(["You can sign in any time to update your details, see the schedule, find the attendee links, and browse the attendee directory."]),
+    d, "If anything above is wrong, you can fix it after signing in, or reply to this email.");
 }
 
 /** Menu action: after you set guests' Status to Confirmed or Declined, email them. */
@@ -79,9 +125,9 @@ function sendDecisionEmails() {
   for (let i = 1; i < v.length; i++) {
     const st = v[i][c("status")], sent = v[i][c("decisionEmailSent")], cat = v[i][c("category")];
     if (cat !== "guest" || sent || (st !== "Confirmed" && st !== "Declined")) continue;
-    const d = { email: v[i][c("email")], givenName: v[i][c("givenName")], visa: v[i][c("visa")] };
+    const d = {}; h.forEach((k, j) => d[k] = cell_(v[i][j]));
     if (st === "Confirmed") sendConfirmed_(d);
-    else MailApp.sendEmail(d.email, "LangTech Con '27: your request", "Hello " + d.givenName + ",\n\nThank you for your interest. Unfortunately we are not able to offer you a place this time.\n\nThe LangTech Con team");
+    else MailApp.sendEmail({ to: d.email, subject: "LangTech Con '27: your request", name: "LangTech Con '27", body: "Hello " + d.givenName + ",\n\nThank you for your interest. Unfortunately we are not able to offer you a place this time.\n\nThe LangTech Con team" });
     sh.getRange(i + 1, c("decisionEmailSent") + 1).setValue(new Date());
   }
 }
