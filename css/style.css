@@ -81,3 +81,5 @@ dialog{border:1px solid var(--line);border-radius:14px;max-width:560px;width:92v
 .todo{background:#fff3b0;padding:0 .2em;border-radius:3px}
 
 .req{color:#b3261e;font-weight:700}
+.btn.saved{background:#2e7d4f;color:#fff}
+.btn:disabled{opacity:.7;cursor:wait}

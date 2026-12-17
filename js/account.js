@@ -88,9 +88,17 @@ $("edit").addEventListener("submit", async e => {
   $("edit").querySelectorAll("input[type=checkbox]").forEach(x => { d[x.name] = x.checked ? "yes" : ""; });
   if ("country" in d) { const c = canonicalCountry(d.country); if (!c) return say("Please choose your country from the list.", false); d.country = c; }
   if (d.canPickup === "yes" && !(d.pickupPhone || "").trim()) { $("f_pickupPhone").focus(); return say("Please add a phone number we can use to coordinate airport pickups (or untick the pickup box).", false); }
-  try { const j = await api("update", { fields: d }); j.ok ? say("Saved. Thank you!", true) : say("Couldn't save: " + (j.error || "unknown error"), false); }
-  catch (err) { say(err.message, false); }
+  const btn = $("edit").querySelector("button[type=submit]");
+  btn.textContent = "Saving…"; btn.disabled = true; btn.classList.remove("saved");
+  try {
+    const j = await api("update", { fields: d });
+    if (j.ok) { say("Saved. Thank you!", true); btn.textContent = "✓ Saved"; btn.classList.add("saved"); }
+    else { say("Couldn't save: " + (j.error || "unknown error"), false); btn.textContent = "Save changes"; }
+  } catch (err) { say(err.message, false); btn.textContent = "Save changes"; }
+  btn.disabled = false;
 });
+// Editing again turns the button back into a normal "Save changes".
+$("edit").addEventListener("input", () => { const b = $("edit").querySelector("button[type=submit]"); if (b.classList.contains("saved")) { b.classList.remove("saved"); b.textContent = "Save changes"; } });
 $("signOut").addEventListener("click", e => { e.preventDefault(); signOut(); });
 
 function show() {
