@@ -27,7 +27,8 @@ function authorizeAll() {
 }
 
 /** Open the web app URL in a browser: if you see {"ok":true,...} the deployment is live and public. */
-function doGet() { return json_({ ok: true, service: "LangTech Con '27 registration", time: new Date().toISOString() }); }
+const CODE_VERSION = "2026-12-17-c";   // shown by the health check so you can tell which code is live
+function doGet() { return json_({ ok: true, version: CODE_VERSION, service: "LangTech Con '27 registration", time: new Date().toISOString() }); }
 
 /** Any crash becomes a JSON message the website can show (otherwise the browser just says "Failed to fetch"). */
 function doPost(e) {
