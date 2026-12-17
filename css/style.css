@@ -83,3 +83,4 @@ dialog{border:1px solid var(--line);border-radius:14px;max-width:560px;width:92v
 .req{color:#b3261e;font-weight:700}
 .btn.saved{background:#2e7d4f;color:#fff}
 .btn:disabled{opacity:.7;cursor:wait}
+.card.link{position:relative;cursor:pointer;transition:box-shadow .15s,transform .15s}.card.link:hover{box-shadow:0 4px 14px rgba(18,53,91,.18);transform:translateY(-2px)}.card.link a::after{content:"";position:absolute;inset:0}.card.link a::before{content:"\2197";float:right;margin-left:.4rem;opacity:.5}
