@@ -26,6 +26,9 @@ function authorizeAll() {
   Logger.log("Permissions OK. Now Deploy > Manage deployments > Edit > New version.");
 }
 
+/** Open the web app URL in a browser: if you see {"ok":true,...} the deployment is live and public. */
+function doGet() { return json_({ ok: true, service: "LangTech Con '27 registration", time: new Date().toISOString() }); }
+
 /** Any crash becomes a JSON message the website can show (otherwise the browser just says "Failed to fetch"). */
 function doPost(e) {
   try { return doPost_(e); }
