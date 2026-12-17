@@ -12,8 +12,8 @@
  */
 const GOOGLE_CLIENT_ID = "";  // TODO: same OAuth Web client ID as googleClientId in js/config.js
 const ORGANIZER_EMAIL = "";   // TODO: where to notify the organizers of new guest requests
-const MAIN_FIELDS = ["submittedAt","status","category","givenName","familyName","nameTag","email","org","country","role","team","teamOther",
-  "invitedBy","whyAttend","arrive","depart","usCitizen","fromAbroad","visa","lodging","canPickup","pickupSeats","pickupWhen","pickupPhone","inDirectory","showEmail","bio","signal","whatsapp","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent"];
+const MAIN_FIELDS = ["submittedAt","status","category","givenName","familyName","nameTag","email","country","role","team","teamOther",
+  "invitedBy","whyAttend","arriveDate","arriveTime","arriveFlight","departDate","departTime","departFlight","usCitizen","fromAbroad","visa","lodging","canPickup","pickupSeats","pickupWhen","pickupPhone","inDirectory","showEmail","bio","signal","whatsapp","roommate","dietary","access","shirt","ecName","ecPhone","notes","decisionEmailSent"];
 const LETTER_FIELDS = ["submittedAt","status","email","givenName","familyName","passportName","dob","passportNumber","citizenship",
   "passportExpiry","consulate","mailedOriginal","mailAddress","letterSent","letterSentOn"];
 
@@ -33,6 +33,7 @@ function doPost(e) {
     if (d.action === "setPublishedAll") return setPublishedAll_(d);
     const err = validate_(d); if (err) return out_("error: " + err);
     d.email = d.email.trim().toLowerCase();
+    d.role = "Attendee";                 // organizers change this in the sheet (for example to "Speaker / presenter")
     d.status = d.category === "lt" ? "Confirmed" : "Pending review";
     const ss = SpreadsheetApp.getActive();
     const dupe = findRow_(ss, "Registrations", MAIN_FIELDS, "email", d.email);
@@ -42,14 +43,14 @@ function doPost(e) {
     if (d.category === "lt") sendConfirmed_(d);
     else {
       MailApp.sendEmail(d.email, "LangTech Con '27: request received", "Hello " + d.givenName + ",\n\nThank you for your interest in LangTech Con '27. The organizers will review your request and email you. Space is limited.\n\nThe LangTech Con team");
-      if (ORGANIZER_EMAIL) MailApp.sendEmail(ORGANIZER_EMAIL, "LangTech Con '27: new guest request from " + d.givenName + " " + d.familyName, d.org + " / " + d.country + "\nInvited by: " + d.invitedBy + "\nWhy: " + d.whyAttend + "\n\nReview it in the Registrations sheet.");
+      if (ORGANIZER_EMAIL) MailApp.sendEmail(ORGANIZER_EMAIL, "LangTech Con '27: new guest request from " + d.givenName + " " + d.familyName, d.country + "\nInvited by: " + d.invitedBy + "\nWhy: " + d.whyAttend + "\n\nReview it in the Registrations sheet.");
     }
     return out_("ok");
   } finally { lock.release(); }
 }
 
 function validate_(d) {
-  const need = ["givenName","familyName","email","org","country","role","category","usCitizen","fromAbroad","lodging","consent"];
+  const need = ["givenName","familyName","email","country","category","usCitizen","fromAbroad","lodging","consent"];
   for (const k of need) if (!d[k]) return "missing " + k;
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return "bad email";
   if (d.category !== "lt" && d.category !== "guest") return "bad category";
@@ -99,7 +100,7 @@ function append_(ss, name, fields, d) {
 }
 
 // ---------- Google sign-in: view/update own registration, attendee-only links ----------
-const EDITABLE = ["inDirectory","showEmail","bio","signal","whatsapp","nameTag","org","country","arrive","depart","lodging","roommate","dietary","access","shirt","canPickup","pickupSeats","pickupWhen","pickupPhone","ecName","ecPhone","notes"];
+const EDITABLE = ["inDirectory","showEmail","bio","signal","whatsapp","nameTag","country","arriveDate","arriveTime","arriveFlight","departDate","departTime","departFlight","lodging","roommate","dietary","access","shirt","canPickup","pickupSeats","pickupWhen","pickupPhone","ecName","ecPhone","notes"];
 const EDITABLE_LETTER = ["passportName","dob","passportNumber","citizenship","passportExpiry","consulate","mailAddress"];
 const LODGING = ["shared","single","local","own"];
 
@@ -171,7 +172,7 @@ function adminPeople_(d) {
   if (!sh || sh.getLastRow() < 2) return json_({ people: [] });
   const letters = {}, ls = ss.getSheetByName("Letters");
   if (ls && ls.getLastRow() > 1) { const lv = ls.getDataRange().getValues(), lh = lv[0]; for (let i = 1; i < lv.length; i++) letters[String(lv[i][lh.indexOf("email")]).toLowerCase()] = String(lv[i][lh.indexOf("letterSent")]); }
-  const v = sh.getDataRange().getValues(), h = v[0], keep = ["status","category","givenName","familyName","email","org","country","role","team","teamOther","fromAbroad","visa","lodging","canPickup","pickupWhen"];
+  const v = sh.getDataRange().getValues(), h = v[0], keep = ["status","category","givenName","familyName","email","country","role","team","teamOther","fromAbroad","visa","lodging","canPickup","pickupWhen"];
   const people = v.slice(1).filter(r => r[h.indexOf("email")]).map(r => {
     const o = {}; keep.forEach(k => o[k] = cell_(r[h.indexOf(k)]));
     const em = o.email.toLowerCase(); o.hasLetter = em in letters; o.letterSent = !!letters[em] && letters[em].toLowerCase() !== "false";
@@ -198,7 +199,7 @@ function directory_(d) {
   const people = v.slice(1).filter(r => g(r, "status") === "Confirmed" && g(r, "inDirectory") === "yes").map(r => ({
     name: g(r, "nameTag") || (g(r, "givenName") + " " + g(r, "familyName")).trim(),
     sort: g(r, "familyName").toLowerCase(),
-    org: g(r, "org"), country: g(r, "country"),
+    country: g(r, "country"),
     team: [g(r, "team"), g(r, "teamOther")].filter(Boolean).join(", "),
     bio: g(r, "bio"),
     email: g(r, "showEmail") === "yes" ? g(r, "email") : "",

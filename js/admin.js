@@ -39,8 +39,8 @@ function draw() {
   $("count").textContent = list.length;
   const mails = list.map(p => p.email);
   $("out").value = sep === "named" ? list.map(p => `${p.name} <${p.email}>`).join(", ") : sep === "lines" ? mails.join("\n") : mails.join(sep);
-  $("tbl").innerHTML = "<tr>" + ["Name", "Email", "Organization", "Country", "Status"].map(h => `<th style="text-align:left;padding:.3rem .5rem;border-bottom:2px solid var(--line)">${h}</th>`).join("") + "</tr>" +
-    list.map(p => "<tr>" + [p.name, p.email, p.org, p.country, p.status].map(v => `<td style="padding:.3rem .5rem;border-bottom:1px solid var(--line)">${esc(v)}</td>`).join("") + "</tr>").join("");
+  $("tbl").innerHTML = "<tr>" + ["Name", "Email", "Country", "Team", "Status"].map(h => `<th style="text-align:left;padding:.3rem .5rem;border-bottom:2px solid var(--line)">${h}</th>`).join("") + "</tr>" +
+    list.map(p => "<tr>" + [p.name, p.email, p.country, p.teams.join(", "), p.status].map(v => `<td style="padding:.3rem .5rem;border-bottom:1px solid var(--line)">${esc(v)}</td>`).join("") + "</tr>").join("");
 }
 function setSel(obj) { Object.keys(sel).forEach(k => delete sel[k]); for (const k in obj) sel[k] = new Set(obj[k]); drawFilters(); draw(); }
 

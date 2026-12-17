@@ -4,8 +4,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const FIELDS = [
-  ["nameTag", "Name on your name tag", "text"], ["org", "Organization / partner", "text"], ["country", "Country you travel from", "text"],
-  ["arrive", "Arrival date and flight", "text"], ["depart", "Departure date and flight", "text"],
+  ["nameTag", "Name on your name tag", "text"], ["country", "Country you travel from", "country"],
+  ["arriveDate", "Arrival date", "date"], ["arriveTime", "Landing time", "time"], ["arriveFlight", "Arrival flight number", "text"],
+  ["departDate", "Departure date", "date"], ["departTime", "Takeoff time", "time"], ["departFlight", "Departure flight number", "text"],
   ["lodging", "Lodging", "select", [["shared", "Happy to share a room"], ["single", "Need a room to myself"], ["local", "Local, staying at my own home"], ["own", "Arranging my own lodging elsewhere"]]],
   ["roommate", "Roommate preference", "text"], ["dietary", "Dietary needs or allergies", "text"], ["access", "Accessibility or mobility needs", "text"],
   ["shirt", "T-shirt size", "select", [["", "No preference"], ["XS", "XS"], ["S", "S"], ["M", "M"], ["L", "L"], ["XL", "XL"], ["2XL", "2XL"], ["3XL", "3XL"]]],
@@ -32,6 +33,7 @@ function input([name, label, type, opts], val) {
   let el;
   if (type === "select") el = `<select id="${id}" name="${name}">${opts.map(([v, l]) => `<option value="${esc(v)}"${v === val ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   else if (type === "textarea") el = `<textarea id="${id}" name="${name}" rows="3">${esc(val)}</textarea>`;
+  else if (type === "country") el = `<input id="${id}" name="${name}" list="countryList" autocomplete="off" value="${esc(val)}">`;
   else el = `<input id="${id}" name="${name}" type="${type}" value="${esc(val)}">`;
   return `<label for="${id}">${esc(label)}</label>${el}`;
 }
@@ -54,6 +56,7 @@ async function load() {
   $("resList").innerHTML = (j.resources || []).map(r => `<div class="card"><h3><a href="${esc(r.url)}" rel="noopener">${esc(r.title)}</a></h3><p>${esc(r.description)}</p></div>`).join("");
   const editable = reg.status !== "Declined";
   const hasLetter = !!j.letter;
+  fillCountryList($("countryList"));
   $("fields").innerHTML = '<div class="two">' + FIELDS.map(f => `<div>${input(f, reg[f[0]])}</div>`).join("") + "</div>" +
     (hasLetter ? '<h3>Letter of invitation details</h3><p class="hint">Used only to prepare your letter and deleted after the conference.</p><div class="two">' + LETTER_FIELDS.map(f => `<div>${input(f, j.letter[f[0]])}</div>`).join("") + "</div>" : "");
   $("edit").querySelector("button").classList.toggle("hidden", !editable);
@@ -63,6 +66,7 @@ async function load() {
 $("edit").addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData($("edit")));
+  if ("country" in d) { const c = canonicalCountry(d.country); if (!c) return say("Please choose your country from the list.", false); d.country = c; }
   try { const j = await api("update", { fields: d }); j.ok ? say("Saved. Thank you!", true) : say("Couldn't save: " + (j.error || "unknown error"), false); }
   catch (err) { say(err.message, false); }
 });

@@ -10,13 +10,13 @@ function card(p) {
   if (digits(p.whatsapp).length >= 6) links.push(`<a href="https://wa.me/${digits(p.whatsapp)}" rel="noopener">WhatsApp ${esc(p.whatsapp)}</a>`);
   if (digits(p.signal).length >= 6) links.push(`<a href="https://signal.me/#p/+${digits(p.signal)}" rel="noopener">Signal ${esc(p.signal)}</a>`);
   return `<div class="card"><h3>${esc(p.name)}</h3>
-  <p class="hint">${esc([p.org, p.country].filter(Boolean).join(" · "))}${p.team ? `<br>${esc(p.team)}` : ""}</p>
+  <p class="hint">${esc(p.country || "")}${p.team ? `<br>${esc(p.team)}` : ""}</p>
   ${p.bio ? `<p>${esc(p.bio)}</p>` : ""}
   ${links.length ? `<p>${links.join(" · ")}</p>` : ""}</div>`;
 }
 function draw() {
   const q = $("q").value.trim().toLowerCase(), team = $("teamSel").value;
-  const list = people.filter(p => (!team || p.teams.includes(team)) && (!q || [p.name, p.org, p.country, p.team, p.bio].join(" ").toLowerCase().includes(q)));
+  const list = people.filter(p => (!team || p.teams.includes(team)) && (!q || [p.name, p.country, p.team, p.bio].join(" ").toLowerCase().includes(q)));
   $("count").textContent = list.length;
   $("cards").innerHTML = list.map(card).join("");
 }

@@ -34,7 +34,7 @@ def render(tpl, r):
         "CONSULATE_LINE": cons, "HOST_ORG": HOST_ORG,
         "PASSPORT_NAME": e(r.get("passportName")), "DOB": dob,
         "PASSPORT_NUMBER": e(r.get("passportNumber")), "CITIZENSHIP": e(r.get("citizenship")),
-        "ROLE": e(role), "ORG": e(r.get("org")), "GIVEN_NAME": g,
+        "ROLE": e(role), "GIVEN_NAME": g,
         "HOME_COUNTRY": e(r.get("citizenship") or r.get("country")),
         "PURPOSE_SENTENCE": PURPOSES.get(role, "{g} will attend the conference sessions and meetings.").format(g=g),
         "COSTS_SENTENCE": COSTS,

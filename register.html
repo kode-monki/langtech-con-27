@@ -24,19 +24,27 @@
 <fieldset><legend>About you</legend>
 <div class="two"><div><label for="givenName">Given name *</label><input id="givenName" name="givenName" required autocomplete="given-name"></div>
 <div><label for="familyName">Family name *</label><input id="familyName" name="familyName" required autocomplete="family-name"></div></div>
-<label for="nameTag">Name on your name tag <small>(if different)</small></label><input id="nameTag" name="nameTag">
-<div class="two"><div><label for="email">Email *</label><input id="email" name="email" type="email" required autocomplete="email"></div>
-<div><label for="org">Organization / partner *</label><input id="org" name="org" required placeholder="e.g. SIL Global, Wycliffe, your church or company"></div></div>
-<div class="two"><div><label for="country">Country you will travel from *</label><input id="country" name="country" required autocomplete="country-name"></div>
-<div><label for="role">Role at the conference *</label><select id="role" name="role" required><option value="">Choose…</option><option>Attendee</option><option>Speaker / presenter</option><option>Team lead</option><option>Staff / organizer</option></select></div></div>
+<label for="nameTag">Name on your name tag <small>(fills in from your name; change it if you like)</small></label><input id="nameTag" name="nameTag">
+<label for="email">Email *</label><input id="email" name="email" type="email" required autocomplete="email">
+<label for="country">Country you will travel from * <small>(start typing and pick from the list)</small></label>
+<input id="country" name="country" required list="countryList" autocomplete="off" placeholder="e.g. Brazil"><datalist id="countryList"></datalist>
 <div id="teamBox"><label>Your team(s) * <small>(choose all that apply)</small></label>
 <div id="teams"></div>
 <label for="teamOther">Other team or group</label><input id="teamOther" name="teamOther"></div>
 </fieldset>
 
 <fieldset><legend>Travel</legend>
-<div id="flightBox" class="two"><div><label for="arrive">Arrival date and flight <small>(if known)</small></label><input id="arrive" name="arrive" placeholder="Sun Sept 12, flight no."></div>
-<div><label for="depart">Departure date and flight <small>(if known)</small></label><input id="depart" name="depart" placeholder="Sat Sept 18, flight no."></div></div>
+<div id="flightBox">
+<h3 style="margin:.8rem 0 0">Arrival <small class="hint">(if you know it yet)</small></h3>
+<div class="two"><div><label for="arriveDate">Date</label><input id="arriveDate" name="arriveDate" type="date" min="2027-09-01" max="2027-09-30"></div>
+<div><label for="arriveTime">Landing time</label><input id="arriveTime" name="arriveTime" type="time"></div>
+<div><label for="arriveFlight">Flight number</label><input id="arriveFlight" name="arriveFlight" placeholder="e.g. DL 1234" autocapitalize="characters"></div></div>
+<h3 style="margin:.8rem 0 0">Departure</h3>
+<div class="two"><div><label for="departDate">Date</label><input id="departDate" name="departDate" type="date" min="2027-09-01" max="2027-09-30"></div>
+<div><label for="departTime">Takeoff time</label><input id="departTime" name="departTime" type="time"></div>
+<div><label for="departFlight">Flight number</label><input id="departFlight" name="departFlight" placeholder="e.g. DL 5678" autocapitalize="characters"></div></div>
+<p class="hint">Airport shuttles run from Gerald R. Ford International Airport (GRR) on Sunday, September 12 and Saturday, September 18.</p>
+</div>
 <label>Are you a U.S. citizen? *</label>
 <label class="opt"><input type="radio" name="usCitizen" value="yes" required> Yes</label>
 <label class="opt"><input type="radio" name="usCitizen" value="no"> No</label>
@@ -113,4 +121,4 @@
 <div id="status" class="hidden" role="status"></div>
 </form>
 </main><footer>LangTech Con '27 · Prince Conference Center, Grand Rapids, Michigan · September 12–18, 2027<br>Questions? <a id="contact" href="#">Contact the organizers</a></footer>
-<script src="js/config.js"></script><script src="js/app.js"></script><script src="js/register.js"></script></body></html>
+<script src="js/config.js"></script><script src="js/app.js"></script><script src="js/countries.js"></script><script src="js/register.js"></script></body></html>
