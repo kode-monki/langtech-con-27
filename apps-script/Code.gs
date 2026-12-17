@@ -27,7 +27,7 @@ function authorizeAll() {
 }
 
 /** Open the web app URL in a browser: if you see {"ok":true,...} the deployment is live and public. */
-const CODE_VERSION = "2026-12-17-c";   // shown by the health check so you can tell which code is live
+const CODE_VERSION = "2026-12-17-d";   // shown by the health check so you can tell which code is live
 function doGet() { return json_({ ok: true, version: CODE_VERSION, service: "LangTech Con '27 registration", time: new Date().toISOString() }); }
 
 /** Any crash becomes a JSON message the website can show (otherwise the browser just says "Failed to fetch"). */
@@ -222,9 +222,12 @@ function update_(d) {
 }
 
 // ---------- Organizer tools ----------
-/** Admins: the Sheet's owner plus every address in the "Admins" tab (column A). */
+/** Admins: the Sheet's owner, the person who deployed this script, plus every address in the "Admins" tab (column A).
+ *  (getOwner() is null for Sheets in a shared drive, so it is checked carefully.) */
 function isAdmin_(email) {
-  if (email === String(SpreadsheetApp.getActive().getOwner().getEmail()).toLowerCase()) return true;
+  let owner = ""; try { const o = SpreadsheetApp.getActive().getOwner(); owner = o ? String(o.getEmail()).toLowerCase() : ""; } catch (e) {}
+  let me = ""; try { me = String(Session.getEffectiveUser().getEmail()).toLowerCase(); } catch (e) {}
+  if (email && (email === owner || email === me)) return true;
   const sh = SpreadsheetApp.getActive().getSheetByName("Admins");
   return !!sh && sh.getLastRow() > 0 && sh.getRange(1, 1, sh.getLastRow(), 1).getValues().some(r => String(r[0]).trim().toLowerCase() === email);
 }
