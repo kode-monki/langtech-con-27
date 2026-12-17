@@ -5,8 +5,8 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 
 const FIELDS = [
   ["nameTag", "Name on your name tag", "text"], ["country", "Country you travel from", "country"],
-  ["arriveDate", "Arrival date", "date"], ["arriveTime", "Landing time", "time"], ["arriveFlight", "Arrival flight number", "text"],
-  ["departDate", "Departure date", "date"], ["departTime", "Takeoff time", "time"], ["departFlight", "Departure flight number", "text"],
+  ["arriveDate", "Arrival date", "date"], ["arriveTime", "Landing time", "time"], ["arriveFlight", "Arrival flight", "text"],
+  ["departDate", "Departure date", "date"], ["departTime", "Takeoff time", "time"], ["departFlight", "Departure flight", "text"],
   ["lodging", "Lodging", "select", [["shared", "Happy to share a room"], ["single", "Need a room to myself"], ["local", "Local, staying at my own home"], ["own", "Arranging my own lodging elsewhere"]]],
   ["roommate", "Roommate preference", "text"], ["dietary", "Dietary needs or allergies", "text"], ["access", "Accessibility or mobility needs", "text"],
   ["shirt", "T-shirt size", "select", [["", "No preference"], ["XS", "XS"], ["S", "S"], ["M", "M"], ["L", "L"], ["XL", "XL"], ["2XL", "2XL"], ["3XL", "3XL"]]],
@@ -57,7 +57,7 @@ async function load() {
   const editable = reg.status !== "Declined";
   const hasLetter = !!j.letter;
   fillCountryList($("countryList"));
-  $("fields").innerHTML = '<div class="two">' + FIELDS.map(f => `<div>${input(f, reg[f[0]])}</div>`).join("") + "</div>" +
+  $("fields").innerHTML = '<div class="two">' + FIELDS.map(f => { const h = `<div>${input(f, reg[f[0]])}</div>`; return f[0] === "arriveDate" || f[0] === "departDate" ? '<div class="three">' + h : (f[0] === "arriveFlight" || f[0] === "departFlight" ? h + "</div>" : h); }).join("") + "</div>" +
     (hasLetter ? '<h3>Letter of invitation details</h3><p class="hint">Used only to prepare your letter and deleted after the conference.</p><div class="two">' + LETTER_FIELDS.map(f => `<div>${input(f, j.letter[f[0]])}</div>`).join("") + "</div>" : "");
   $("edit").querySelector("button").classList.toggle("hidden", !editable);
   $("edit").querySelectorAll("input,select,textarea").forEach(x => x.disabled = !editable);

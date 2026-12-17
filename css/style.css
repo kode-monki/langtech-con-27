@@ -40,6 +40,9 @@ label{display:block;margin:.7rem 0 .2rem;font-weight:600}
 label small,.hint{font-weight:400;color:var(--mute);font-size:.9rem}
 input,select,textarea{width:100%;font:inherit;padding:.55rem .65rem;border:1px solid #b6ad98;border-radius:8px;background:#fff}
 input[type=checkbox],input[type=radio]{width:auto;margin-right:.4rem}
+.three{display:grid;gap:0 .8rem;grid-template-columns:1.25fr 1fr 1.25fr}
+.two>.three{grid-column:1/-1}
+@media(max-width:420px){.three{grid-template-columns:1fr}}
 .two{display:grid;gap:0 1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .opt{font-weight:400;display:block;margin:.3rem 0}
 .hidden{display:none!important}
